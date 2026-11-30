@@ -385,4 +385,81 @@ describe WebhookListener do
       end
     end
   end
+
+  describe 'webhook de conta do chatwoot-to-evolution (só o que a função usa)' do
+    let(:event_name) { :'message.created' }
+    let(:api_conversation) do
+      create(:conversation, account: account, inbox: create(:channel_api, account: account).inbox, assignee: user)
+    end
+
+    before do
+      [bridge_url, other_url].each do |url|
+        create(:webhook, url: url, inbox: inbox, account: account, subscriptions: %w[message_created])
+      end
+      allow(WebhookJob).to receive(:perform_later)
+    end
+
+    def bridge_url
+      'https://projeto.supabase.co/functions/v1/chatwoot-to-evolution'
+    end
+
+    def other_url
+      'https://projeto.supabase.co/functions/v1/wa-oficial-webhook'
+    end
+
+    def deliver(attributes, target: api_conversation)
+      message = create(:message, account: account, inbox: target.inbox, conversation: target, **attributes)
+      listener.message_created(Events::Base.new(event_name, Time.zone.now, message: message))
+      message
+    end
+
+    def expect_delivered_to(url, message)
+      expect(WebhookJob).to have_received(:perform_later).with(
+        url, message.webhook_data.merge(event: 'message_created'), :account_webhook,
+        secret: account.webhooks.find_by!(url: url).secret, delivery_id: instance_of(String)
+      ).once
+    end
+
+    def expect_not_delivered_to(url)
+      expect(WebhookJob).not_to have_received(:perform_later).with(url, any_args)
+    end
+
+    it 'entrega a mensagem digitada no Atendimento (saída sem source_id)' do
+      message = deliver({ message_type: 'outgoing' })
+      expect_delivered_to(bridge_url, message)
+    end
+
+    it 'entrega a resposta do cliente (entrada)' do
+      message = deliver({ message_type: 'incoming' })
+      expect_delivered_to(bridge_url, message)
+    end
+
+    it 'entrega a mensagem do disparo com o tempo de "digitando"' do
+      message = deliver({ message_type: 'outgoing', content_attributes: { wa_digitando_ms: 1500 } })
+      expect_delivered_to(bridge_url, message)
+    end
+
+    it 'não entrega a saída que já veio do celular (com source_id)' do
+      message = deliver({ message_type: 'outgoing', source_id: '3EB0ABC123' })
+      expect_not_delivered_to(bridge_url)
+      expect_delivered_to(other_url, message)
+    end
+
+    it 'não entrega nota privada' do
+      message = deliver({ message_type: 'outgoing', private: true })
+      expect_not_delivered_to(bridge_url)
+      expect_delivered_to(other_url, message)
+    end
+
+    it 'não entrega mensagem do tipo template' do
+      deliver({ message_type: 'template' })
+      expect_not_delivered_to(bridge_url)
+    end
+
+    it 'não entrega mensagem de caixa que não é canal API (oficial, site, e-mail)' do
+      message = deliver({ message_type: 'incoming' }, target: conversation)
+      expect_not_delivered_to(bridge_url)
+      expect_delivered_to(other_url, message)
+    end
+  end
 end
