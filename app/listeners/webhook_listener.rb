@@ -1,4 +1,6 @@
 class WebhookListener < BaseListener
+  EVOLUTION_BRIDGE_PATH = '/functions/v1/chatwoot-to-evolution'.freeze
+
   def conversation_status_changed(event)
     conversation = extract_conversation_and_account(event)[0]
     changed_attributes = extract_changed_attributes(event)
@@ -107,13 +109,29 @@ class WebhookListener < BaseListener
     deliver_webhook_payloads(payload, inbox)
   end
 
-  def deliver_account_webhooks(payload, account)
+  def deliver_account_webhooks(payload, account, inbox = nil)
     account.webhooks.account_type.each do |webhook|
       next unless webhook.subscriptions.include?(payload[:event])
+      next if webhook.url.include?(EVOLUTION_BRIDGE_PATH) && !evolution_bridge_uses?(payload, inbox)
 
       WebhookJob.perform_later(webhook.url, payload, :account_webhook,
                                secret: webhook.secret,
                                delivery_id: SecureRandom.uuid)
+    end
+  end
+
+  # Trama: a função chatwoot-to-evolution só age em mensagem de caixa Evolution (canal API) que ela envia pelo
+  # WhatsApp (saída sem source_id) ou que aciona automação (entrada). O resto ela recebia e descartava, e cada
+  # entrega conta na cota de funções. Só vale para a URL dela; os outros webhooks recebem tudo como antes.
+  # As condições usam os mesmos campos do payload que a função usa para descartar.
+  def evolution_bridge_uses?(payload, inbox)
+    return false unless payload[:event] == 'message_created' && inbox&.channel_type == 'Channel::Api'
+    return false if payload[:private]
+
+    case payload[:message_type].to_s
+    when 'incoming' then true
+    when 'outgoing' then payload[:source_id].blank?
+    else false
     end
   end
 
@@ -126,7 +144,7 @@ class WebhookListener < BaseListener
   end
 
   def deliver_webhook_payloads(payload, inbox)
-    deliver_account_webhooks(payload, inbox.account)
+    deliver_account_webhooks(payload, inbox.account, inbox)
     deliver_api_inbox_webhooks(payload, inbox)
   end
 end
