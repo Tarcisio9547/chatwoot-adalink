@@ -7,6 +7,10 @@ defineProps({
     type: Object,
     default: () => ({}),
   },
+  prefill: {
+    type: Object,
+    default: () => ({}),
+  },
 });
 
 const emit = defineEmits(['sendMessage', 'resetTemplate']);
@@ -24,6 +28,7 @@ const handleResetTemplate = () => {
   <div class="w-full">
     <WhatsAppTemplateParser
       :template="template"
+      :prefill="prefill"
       @send-message="handleSendMessage"
       @reset-template="handleResetTemplate"
     >

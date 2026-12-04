@@ -23,7 +23,14 @@ import {
   COMPONENT_TYPES,
   MEDIA_FORMATS,
   findComponentByType,
+  processVariable,
 } from 'dashboard/helper/templateHelper';
+import {
+  PREFILL_ROLES,
+  buildPrefillValues,
+  getVariableLabel,
+  humanizeTemplateName,
+} from 'dashboard/helper/templatePrefillHelper';
 
 const props = defineProps({
   template: {
@@ -35,6 +42,13 @@ const props = defineProps({
       return true;
     },
   },
+  // Dados para preencher sozinho as variáveis do corpo, ex.:
+  // { contactName: 'Maria Souza', agentName: 'Ana' }.
+  // Vazio (padrão, usado em Campanhas) mantém o comportamento original.
+  prefill: {
+    type: Object,
+    default: () => ({}),
+  },
 });
 
 const emit = defineEmits(['sendMessage', 'resetTemplate', 'back']);
@@ -42,6 +56,19 @@ const emit = defineEmits(['sendMessage', 'resetTemplate', 'back']);
 const { t } = useI18n();
 
 const processedParams = ref({});
+// Variáveis preenchidas automaticamente: { [key]: 'contact' | 'agent' }
+const autoFilledRoles = ref({});
+const showAutoFilledFields = ref(false);
+
+const isPrefillMode = computed(
+  () => !!props.prefill && Object.keys(props.prefill).length > 0
+);
+
+const templateTitle = computed(() =>
+  isPrefillMode.value
+    ? humanizeTemplateName(props.template.name)
+    : props.template.name
+);
 
 const languageLabel = computed(() => {
   return `${t('WHATSAPP_TEMPLATES.PARSER.LANGUAGE')}: ${props.template.language || DEFAULT_LANGUAGE}`;
@@ -84,6 +111,63 @@ const renderedTemplate = computed(() => {
   return replaceTemplateVariables(bodyText.value, processedParams.value);
 });
 
+// Prévia em trechos para destacar valores aplicados e variáveis faltando.
+const previewSegments = computed(() =>
+  bodyText.value
+    .split(/({{[^}]+}})/g)
+    .filter(Boolean)
+    .map(part => {
+      const match = part.match(/^{{([^}]+)}}$/);
+      if (!match) return { text: part, kind: 'text' };
+      const value = processedParams.value.body?.[processVariable(match[1])];
+      return value
+        ? { text: value, kind: 'filled' }
+        : { text: part, kind: 'missing' };
+    })
+);
+
+const previewSegmentClass = kind => ({
+  'font-semibold': kind === 'filled',
+  'text-n-amber-11 font-medium': kind === 'missing',
+});
+
+const bodyVariableKeys = computed(() =>
+  Object.keys(processedParams.value.body || {})
+);
+
+const pendingVariableKeys = computed(() =>
+  bodyVariableKeys.value.filter(key => !autoFilledRoles.value[key])
+);
+
+const autoFilledVariableKeys = computed(() =>
+  bodyVariableKeys.value.filter(key => autoFilledRoles.value[key])
+);
+
+const autoFilledToggleLabel = computed(() => {
+  const roles = new Set(Object.values(autoFilledRoles.value));
+  if (roles.has(PREFILL_ROLES.CONTACT) && roles.has(PREFILL_ROLES.AGENT)) {
+    return t('WHATSAPP_TEMPLATES.PARSER.PREFILL.CHANGE_BOTH');
+  }
+  if (roles.has(PREFILL_ROLES.AGENT)) {
+    return t('WHATSAPP_TEMPLATES.PARSER.PREFILL.CHANGE_AGENT');
+  }
+  return t('WHATSAPP_TEMPLATES.PARSER.PREFILL.CHANGE_CONTACT');
+});
+
+const getVariableFieldLabel = key => {
+  const role = autoFilledRoles.value[key];
+  if (role === PREFILL_ROLES.CONTACT) {
+    return t('WHATSAPP_TEMPLATES.PARSER.PREFILL.CONTACT_NAME_LABEL');
+  }
+  if (role === PREFILL_ROLES.AGENT) {
+    return t('WHATSAPP_TEMPLATES.PARSER.PREFILL.AGENT_NAME_LABEL');
+  }
+  return (
+    getVariableLabel(bodyText.value, key) ||
+    t('WHATSAPP_TEMPLATES.PARSER.VARIABLE_PLACEHOLDER', { variable: key })
+  );
+};
+
 const isFormInvalid = computed(() => {
   if (!hasVariables.value && !hasMediaHeader.value) return false;
 
@@ -119,10 +203,24 @@ const v$ = useVuelidate(
 );
 
 const initializeTemplateParameters = () => {
-  processedParams.value = buildTemplateParameters(
-    props.template,
-    hasMediaHeader.value
-  );
+  const params = buildTemplateParameters(props.template, hasMediaHeader.value);
+  const roles = {};
+
+  if (isPrefillMode.value && params.body) {
+    const prefilled = buildPrefillValues(
+      bodyText.value,
+      Object.keys(params.body),
+      props.prefill
+    );
+    Object.entries(prefilled).forEach(([key, { role, value }]) => {
+      params.body[key] = value;
+      roles[key] = role;
+    });
+  }
+
+  autoFilledRoles.value = roles;
+  showAutoFilledFields.value = false;
+  processedParams.value = params;
 };
 
 const updateMediaUrl = value => {
@@ -180,6 +278,9 @@ defineExpose({
   isDocumentTemplate,
   headerComponent,
   renderedTemplate,
+  autoFilledRoles,
+  pendingVariableKeys,
+  isFormInvalid,
   v$,
   updateMediaUrl,
   updateMediaName,
@@ -193,17 +294,25 @@ defineExpose({
   <div>
     <div class="flex flex-col gap-4 p-4 mb-4 rounded-lg bg-n-alpha-black2">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-medium text-n-slate-12">
-          {{ template.name }}
+        <h3 class="text-sm font-medium text-n-slate-12 break-words min-w-0">
+          {{ templateTitle }}
         </h3>
-        <span class="text-xs text-n-slate-11">
+        <span class="text-xs text-n-slate-11 shrink-0">
           {{ languageLabel }}
         </span>
       </div>
 
       <div class="flex flex-col gap-2">
         <div class="rounded-md">
-          <div class="text-sm whitespace-pre-wrap text-n-slate-12">
+          <div
+            v-if="isPrefillMode"
+            data-test-id="template-preview"
+            class="text-sm whitespace-pre-wrap break-words text-n-slate-12"
+          >
+            <!-- prettier-ignore -->
+            <template v-for="(segment, index) in previewSegments" :key="`segment-${index}`"><span :class="previewSegmentClass(segment.kind)">{{ segment.text }}</span></template>
+          </div>
+          <div v-else class="text-sm whitespace-pre-wrap text-n-slate-12">
             {{ renderedTemplate }}
           </div>
         </div>
@@ -249,8 +358,56 @@ defineExpose({
         </div>
       </div>
 
+      <!-- Body Variables Section (com preenchimento automático) -->
+      <div v-if="processedParams.body && isPrefillMode">
+        <p
+          v-if="pendingVariableKeys.length"
+          class="mb-2.5 text-sm font-semibold"
+        >
+          {{ t('WHATSAPP_TEMPLATES.PARSER.PREFILL.PENDING_LABEL') }}
+        </p>
+        <div
+          v-for="key in pendingVariableKeys"
+          :key="`pending-${key}`"
+          class="mb-2.5"
+          data-test-id="pending-variable"
+        >
+          <Input
+            v-model="processedParams.body[key]"
+            type="text"
+            :label="getVariableFieldLabel(key)"
+            :placeholder="t('WHATSAPP_TEMPLATES.PARSER.PREFILL.PLACEHOLDER')"
+          />
+        </div>
+        <div v-if="autoFilledVariableKeys.length" class="mb-2.5">
+          <button
+            type="button"
+            data-test-id="toggle-auto-filled"
+            class="p-0 text-xs underline bg-transparent border-0 text-n-slate-11 hover:text-n-slate-12 underline-offset-2"
+            :aria-expanded="showAutoFilledFields"
+            @click="showAutoFilledFields = !showAutoFilledFields"
+          >
+            {{ autoFilledToggleLabel }}
+          </button>
+          <div v-if="showAutoFilledFields" class="mt-2.5">
+            <div
+              v-for="key in autoFilledVariableKeys"
+              :key="`auto-${key}`"
+              class="mb-2.5"
+              data-test-id="auto-filled-variable"
+            >
+              <Input
+                v-model="processedParams.body[key]"
+                type="text"
+                :label="getVariableFieldLabel(key)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Body Variables Section -->
-      <div v-if="processedParams.body">
+      <div v-else-if="processedParams.body">
         <p class="mb-2.5 text-sm font-semibold">
           {{ $t('WHATSAPP_TEMPLATES.PARSER.VARIABLES_LABEL') }}
         </p>

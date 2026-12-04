@@ -1,4 +1,6 @@
 <script>
+import { mapGetters } from 'vuex';
+import { humanizeTemplateName } from 'dashboard/helper/templatePrefillHelper';
 import TemplatesPicker from './TemplatesPicker.vue';
 import WhatsAppTemplateReply from './WhatsAppTemplateReply.vue';
 export default {
@@ -23,6 +25,18 @@ export default {
     };
   },
   computed: {
+    ...mapGetters({
+      currentChat: 'getSelectedChat',
+      currentUser: 'getCurrentUser',
+    }),
+    // Nomes usados para preencher sozinho as variáveis do modelo.
+    templatePrefill() {
+      return {
+        contactName: this.currentChat?.meta?.sender?.name || '',
+        agentName:
+          this.currentUser?.available_name || this.currentUser?.name || '',
+      };
+    },
     localShow: {
       get() {
         return this.show;
@@ -34,7 +48,7 @@ export default {
     modalHeaderContent() {
       return this.selectedWaTemplate
         ? this.$t('WHATSAPP_TEMPLATES.MODAL.TEMPLATE_SELECTED_SUBTITLE', {
-            templateName: this.selectedWaTemplate.name,
+            templateName: humanizeTemplateName(this.selectedWaTemplate.name),
           })
         : this.$t('WHATSAPP_TEMPLATES.MODAL.SUBTITLE');
     },
@@ -71,6 +85,7 @@ export default {
       <WhatsAppTemplateReply
         v-else
         :template="selectedWaTemplate"
+        :prefill="templatePrefill"
         @reset-template="onResetTemplate"
         @send-message="onSendMessage"
       />

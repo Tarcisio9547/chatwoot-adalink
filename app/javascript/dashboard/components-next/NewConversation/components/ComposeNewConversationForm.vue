@@ -446,6 +446,7 @@ useKeyboardEvents({
       :disable-send-button="isCreating"
       :has-selected-inbox="!!targetInbox"
       :inbox-id="targetInbox?.id"
+      :contact-name="selectedContact?.name || ''"
       :has-no-inbox="showNoInboxAlert"
       :is-dropdown-active="isAnyDropdownActive"
       :message-signature="messageSignature"

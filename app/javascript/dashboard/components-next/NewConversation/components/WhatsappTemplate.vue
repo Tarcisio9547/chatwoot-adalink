@@ -1,18 +1,31 @@
 <script setup>
 import WhatsAppTemplateParser from 'dashboard/components-next/whatsapp/WhatsAppTemplateParser.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMapGetter } from 'dashboard/composables/store';
 
-defineProps({
+const props = defineProps({
   template: {
     type: Object,
     default: () => ({}),
+  },
+  contactName: {
+    type: String,
+    default: '',
   },
 });
 
 const emit = defineEmits(['sendMessage', 'back']);
 
 const { t } = useI18n();
+const currentUser = useMapGetter('getCurrentUser');
+
+// Nomes usados para preencher sozinho as variáveis do modelo.
+const templatePrefill = computed(() => ({
+  contactName: props.contactName || '',
+  agentName: currentUser.value?.available_name || currentUser.value?.name || '',
+}));
 
 const handleSendMessage = payload => {
   emit('sendMessage', payload);
@@ -30,6 +43,7 @@ const handleBack = () => {
     <div class="w-full">
       <WhatsAppTemplateParser
         :template="template"
+        :prefill="templatePrefill"
         @send-message="handleSendMessage"
         @back="handleBack"
       >
