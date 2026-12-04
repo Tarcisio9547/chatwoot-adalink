@@ -12,6 +12,10 @@ const props = defineProps({
     type: Number,
     required: true,
   },
+  contactName: {
+    type: String,
+    default: '',
+  },
 });
 
 const emit = defineEmits(['sendMessage']);
@@ -112,6 +116,7 @@ const handleSendMessage = template => {
     <WhatsappTemplate
       v-if="selectedTemplate"
       :template="selectedTemplate"
+      :contact-name="contactName"
       @send-message="handleSendMessage"
       @back="handleBack"
     />
