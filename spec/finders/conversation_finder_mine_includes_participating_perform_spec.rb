@@ -4,7 +4,7 @@ require 'rails_helper'
 # que o usuário é participante, além das em que ele é o responsável. Sempre dentro do que o
 # PermissionFilterService já libera para o usuário (não amplia acesso). A visão "Participando"
 # (conversation_type=participating) passa a trazer só as em que ele participa SEM ser o responsável.
-describe ConversationFinder, 'Minhas inclui participando' do
+describe ConversationFinder, '#perform' do
   let!(:account) { create(:account) }
   let!(:inbox) { create(:inbox, account: account, enable_auto_assignment: false) }
   let!(:restricted_inbox) { create(:inbox, account: account, enable_auto_assignment: false) }

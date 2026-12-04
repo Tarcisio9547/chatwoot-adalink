@@ -201,9 +201,8 @@ class ConversationFinder
   # ele foi adicionado como participante (a aba "Todas" fica escondida para agente no Trama).
   # Subconsulta em vez de JOIN para não duplicar linhas nem brigar com o UNION do papel custom.
   def mine_scope(relation)
-    participant_ids = ConversationParticipant.where(user_id: current_user.id, account_id: current_account.id).select(:conversation_id)
-    relation.where('conversations.assignee_id = :user_id OR conversations.id IN (:participant_ids)',
-                   user_id: current_user.id, participant_ids: participant_ids)
+    ids = ConversationParticipant.where(user_id: current_user.id, account_id: current_account.id).select(:conversation_id)
+    relation.where('conversations.assignee_id = :user_id OR conversations.id IN (:ids)', user_id: current_user.id, ids: ids)
   end
 
   def set_count_for_all_conversations
