@@ -1,6 +1,8 @@
 <script setup>
 import {
   computed,
+  nextTick,
+  onBeforeUnmount,
   onMounted,
   useTemplateRef,
   ref,
@@ -27,9 +29,20 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const timeStampURL = computed(() => {
-  return timeStampAppendedURL(attachment.dataUrl);
-});
+// Trama: o áudio recém-enviado aparece na conversa antes de o armazenamento terminar de gravar o arquivo
+// (o pedido do navegador chega ~0,3 s depois do envio e recebe 404). Sem nova tentativa o player ficava
+// mudo até recarregar a página. Agora tenta de novo sozinho e, no play, recarrega se a fonte falhou.
+const MAX_TENTATIVAS = 4;
+const tentativa = ref(0);
+let esperaTentativa = null;
+
+const urlDaTentativa = n => {
+  const url = new URL(timeStampAppendedURL(attachment.dataUrl));
+  if (n > 0) url.searchParams.set('tentativa', String(n));
+  return url.toString();
+};
+
+const fonte = ref(urlDaTentativa(0));
 
 const audioPlayer = useTemplateRef('audioPlayer');
 
@@ -44,6 +57,22 @@ const { uid } = getCurrentInstance();
 const onLoadedMetadata = () => {
   duration.value = audioPlayer.value?.duration;
 };
+
+const recarregar = async () => {
+  fonte.value = urlDaTentativa(tentativa.value);
+  await nextTick();
+  audioPlayer.value?.load();
+};
+
+const onError = () => {
+  if (tentativa.value >= MAX_TENTATIVAS) return;
+  const espera = 1000 * 2 ** tentativa.value;
+  tentativa.value += 1;
+  clearTimeout(esperaTentativa);
+  esperaTentativa = setTimeout(recarregar, espera);
+};
+
+onBeforeUnmount(() => clearTimeout(esperaTentativa));
 
 const playbackSpeedLabel = computed(() => {
   return `${playbackSpeed.value}x`;
@@ -98,8 +127,22 @@ const playOrPause = () => {
   } else {
     // Emit event to pause all other audio
     emitter.emit('pause_playing_audio', uid);
-    audioPlayer.value.play();
     isPlaying.value = true;
+    const audio = audioPlayer.value;
+    const semFonte = audio.error || audio.networkState === 3; // NETWORK_NO_SOURCE
+    const tocar = async () => {
+      if (semFonte) {
+        clearTimeout(esperaTentativa);
+        tentativa.value += 1;
+        await recarregar();
+      }
+      try {
+        await audio.play();
+      } catch {
+        isPlaying.value = false;
+      }
+    };
+    tocar();
   }
 };
 
@@ -127,15 +170,16 @@ const downloadAudio = async () => {
 <template>
   <audio
     ref="audioPlayer"
+    :src="fonte"
     controls
     class="hidden"
     playsinline
+    preload="metadata"
     @loadedmetadata="onLoadedMetadata"
     @timeupdate="onTimeUpdate"
     @ended="onEnd"
-  >
-    <source :src="timeStampURL" />
-  </audio>
+    @error="onError"
+  />
   <div
     v-bind="$attrs"
     class="rounded-xl w-full gap-2 p-1.5 bg-n-alpha-white flex flex-col items-center border border-n-container shadow-[0px_2px_8px_0px_rgba(94,94,94,0.06)]"

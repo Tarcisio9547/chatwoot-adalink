@@ -997,7 +997,7 @@ watch(conversationFilters, (newVal, oldVal) => {
       </div>
       <p
         v-else-if="showEndOfListMessage"
-        class="p-4 text-center text-n-slate-11"
+        class="trama-lista-fim p-4 text-center text-n-slate-11"
       >
         {{ $t('CHAT_LIST.EOF') }}
       </p>
