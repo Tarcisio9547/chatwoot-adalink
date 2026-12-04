@@ -7,6 +7,7 @@ import {
   getUserRole,
 } from '../../../helper/permissionsHelper';
 import camelcaseKeys from 'camelcase-keys';
+import { INBOX_TYPES } from 'dashboard/helper/inbox';
 
 export const getSelectedChatConversation = ({
   allConversations,
@@ -79,9 +80,18 @@ const getters = {
     // que participo sem ser o responsável. participant_ids vem na lista e nos
     // eventos ao vivo; sem o campo (payload antigo), vale só o responsável.
     // assignedOnly: quem precisa só das atribuídas (alerta sonoro) não muda.
+    // Em "Minhas", a participação não conta em caixa Channel::Api (WhatsApp
+    // pessoal e Evolution: o gestor é participante de toda conversa pessoal
+    // marcada como cliente). O tipo vem no payload (meta.channel na lista,
+    // channel nos eventos); sem ele, do store de caixas pelo inbox_id.
     const isParticipatingView =
       activeFilters?.conversationType === 'participating';
     const assignedOnly = !!activeFilters?.assignedOnly;
+    const getInbox = rootGetters['inboxes/getInbox'];
+    const channelTypeOf = conversation =>
+      conversation.meta?.channel ||
+      conversation.channel ||
+      (getInbox ? getInbox(conversation.inbox_id)?.channel_type : undefined);
 
     return _state.allConversations.filter(conversation => {
       const { assignee } = conversation.meta;
@@ -89,7 +99,9 @@ const getters = {
       const isParticipant = (conversation.participant_ids || []).includes(
         currentUserID
       );
-      let isChatMine = isAssignedToMe || isParticipant;
+      const participationCounts =
+        isParticipant && channelTypeOf(conversation) !== INBOX_TYPES.API;
+      let isChatMine = isAssignedToMe || participationCounts;
       if (assignedOnly) {
         isChatMine = isAssignedToMe;
       } else if (isParticipatingView) {
