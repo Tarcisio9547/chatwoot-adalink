@@ -129,44 +129,46 @@ describe ConversationFinder, '#perform' do
   # cliente (caixas Channel::Api, iguais às do Evolution). Essa participação não entra em "Minhas".
   describe 'aba Minhas com caixas Channel::Api e Channel::Whatsapp' do
     let(:params) { { assignee_type: 'me', status: 'open' } }
-    let!(:api_inbox) { create(:channel_api, account: account).inbox }
-    let!(:whatsapp_inbox) do
-      create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false).inbox
-    end
-    let!(:api_participating) { create(:conversation, account: account, inbox: api_inbox, assignee: central) }
-    let!(:whatsapp_participating) { create(:conversation, account: account, inbox: whatsapp_inbox, assignee: central) }
-    let!(:api_mine) { create(:conversation, account: account, inbox: api_inbox, assignee: agent) }
-
-    before do
-      [api_inbox, whatsapp_inbox].each { |box| create(:inbox_member, user: agent, inbox: box) }
-      create(:conversation_participant, conversation: api_participating, account: account, user: agent)
-      create(:conversation_participant, conversation: whatsapp_participating, account: account, user: agent)
+    # Um helper só (limite de memoized helpers): caixas, conversas e participações.
+    let!(:box) do
+      api_inbox = create(:channel_api, account: account).inbox
+      whatsapp_inbox = create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false).inbox
+      [api_inbox, whatsapp_inbox].each { |member_inbox| create(:inbox_member, user: agent, inbox: member_inbox) }
+      conversations = {
+        api_participating: create(:conversation, account: account, inbox: api_inbox, assignee: central),
+        whatsapp_participating: create(:conversation, account: account, inbox: whatsapp_inbox, assignee: central),
+        api_mine: create(:conversation, account: account, inbox: api_inbox, assignee: agent)
+      }
+      conversations.slice(:api_participating, :whatsapp_participating).each_value do |conversation|
+        create(:conversation_participant, conversation: conversation, account: account, user: agent)
+      end
+      conversations
     end
 
     it 'participante em caixa Channel::Api NÃO entra em Minhas nem no mine_count' do
       result = run(agent, params)
 
-      expect(result[:conversations].map(&:id)).not_to include(api_participating.id)
+      expect(result[:conversations].map(&:id)).not_to include(box[:api_participating].id)
       expect(result[:count][:mine_count]).to eq(5)
     end
 
     it 'participante em caixa Channel::Whatsapp entra' do
-      expect(ids(agent, params)).to include(whatsapp_participating.id)
+      expect(ids(agent, params)).to include(box[:whatsapp_participating].id)
     end
 
     it 'conversa atribuída a mim em caixa Channel::Api continua entrando' do
-      expect(ids(agent, params)).to include(api_mine.id)
+      expect(ids(agent, params)).to include(box[:api_mine].id)
     end
 
     it 'lista e contador batem: as 3 de antes + WhatsApp participando + Api atribuída' do
       expect(ids(agent, params)).to contain_exactly(mine.id, participating_other_assignee.id, participating_unassigned.id,
-                                                    whatsapp_participating.id, api_mine.id)
+                                                    box[:whatsapp_participating].id, box[:api_mine].id)
       expect(described_class.new(agent, params).perform_meta_only[:count][:mine_count]).to eq(5)
     end
 
     it 'visão Participando segue com todas as participações, inclusive Channel::Api' do
       expect(ids(agent, { conversation_type: 'participating', status: 'open' }))
-        .to contain_exactly(participating_other_assignee.id, participating_unassigned.id, api_participating.id, whatsapp_participating.id)
+        .to contain_exactly(participating_other_assignee.id, participating_unassigned.id, box[:api_participating].id, box[:whatsapp_participating].id)
     end
   end
 
