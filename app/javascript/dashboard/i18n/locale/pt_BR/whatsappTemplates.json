@@ -23,6 +23,11 @@
         "LANGUAGE": "Idioma",
         "TEMPLATE_BODY": "Conteúdo do Template",
         "CATEGORY": "Categoria"
+      },
+      "CATEGORIES": {
+        "UTILITY": "Utilidade",
+        "MARKETING": "Marketing",
+        "AUTHENTICATION": "Autenticação"
       }
     },
     "PARSER": {
@@ -41,7 +46,16 @@
       "COUPON_CODE": "Digite o código do cupom (máx. 15 caracteres)",
       "MEDIA_URL_LABEL": "Digite a URL {type}",
       "DOCUMENT_NAME_PLACEHOLDER": "Informe o nome do arquivo do documento (ex.: Comprovante_2025.pdf)",
-      "BUTTON_PARAMETER": "Insira o parâmetro do botão"
+      "BUTTON_PARAMETER": "Insira o parâmetro do botão",
+      "PREFILL": {
+        "PENDING_LABEL": "Complete a mensagem",
+        "PLACEHOLDER": "Digite o valor",
+        "CONTACT_NAME_LABEL": "Nome do cliente",
+        "AGENT_NAME_LABEL": "Nome do atendente",
+        "CHANGE_CONTACT": "Alterar nome do cliente",
+        "CHANGE_AGENT": "Alterar nome do atendente",
+        "CHANGE_BOTH": "Alterar nome do cliente/atendente"
+      }
     }
   }
 }
