@@ -44,10 +44,7 @@ const AGENT_TRIGGERS = [
 const ABBREVIATIONS = ['sr', 'sra', 'dr', 'dra', 'srta'];
 
 export const normalizeText = (text = '') =>
-  String(text)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 const escapeRegExp = str => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
