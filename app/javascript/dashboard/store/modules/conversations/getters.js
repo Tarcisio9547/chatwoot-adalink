@@ -74,14 +74,29 @@ const getters = {
   },
   getMineChats: (_state, _, __, rootGetters) => activeFilters => {
     const currentUserID = rootGetters.getCurrentUser?.id;
+    // Adalink: "Minhas" = sou o responsável OU participante (mesma regra do
+    // ConversationFinder no servidor). Na visão "Participando" ficam só as em
+    // que participo sem ser o responsável. participant_ids vem na lista e nos
+    // eventos ao vivo; sem o campo (payload antigo), vale só o responsável.
+    // assignedOnly: quem precisa só das atribuídas (alerta sonoro) não muda.
+    const isParticipatingView =
+      activeFilters?.conversationType === 'participating';
+    const assignedOnly = !!activeFilters?.assignedOnly;
 
     return _state.allConversations.filter(conversation => {
       const { assignee } = conversation.meta;
-      const isAssignedToMe = assignee && assignee.id === currentUserID;
-      const shouldFilter = applyPageFilters(conversation, activeFilters);
-      const isChatMine = isAssignedToMe && shouldFilter;
+      const isAssignedToMe = !!assignee && assignee.id === currentUserID;
+      const isParticipant = (conversation.participant_ids || []).includes(
+        currentUserID
+      );
+      let isChatMine = isAssignedToMe || isParticipant;
+      if (assignedOnly) {
+        isChatMine = isAssignedToMe;
+      } else if (isParticipatingView) {
+        isChatMine = isParticipant && !isAssignedToMe;
+      }
 
-      return isChatMine;
+      return isChatMine && applyPageFilters(conversation, activeFilters);
     });
   },
   getAppliedConversationFiltersV2: _state => {

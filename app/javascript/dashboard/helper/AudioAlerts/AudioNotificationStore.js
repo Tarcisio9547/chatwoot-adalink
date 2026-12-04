@@ -11,9 +11,12 @@ class AudioNotificationStore {
   }
 
   hasUnreadConversation = () => {
+    // Adalink: "Minhas" passou a incluir as conversas em que sou participante;
+    // o alerta sonoro segue só para as atribuídas a mim (notificações não mudam).
     const mineConversation = this.store.getters.getMineChats({
       assigneeType: 'me',
       status: 'open',
+      assignedOnly: true,
     });
 
     return mineConversation.some(conv => conv.unread_count > 0);

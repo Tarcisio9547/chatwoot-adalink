@@ -58,6 +58,7 @@ describe('AudioNotificationStore', () => {
       expect(store.getters.getMineChats).toHaveBeenCalledWith({
         assigneeType: 'me',
         status: 'open',
+        assignedOnly: true,
       });
     });
   });

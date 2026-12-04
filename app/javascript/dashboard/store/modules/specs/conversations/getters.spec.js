@@ -685,4 +685,52 @@ describe('#getters', () => {
       expect(idsFor(['conversation_manage'])).toEqual([1, 2, 3, 4]);
     });
   });
+
+  describe('#getMineChats (Minhas inclui participando)', () => {
+    const conversas = [
+      {
+        id: 1,
+        status: 'open',
+        meta: { assignee: { id: 1 } },
+        participant_ids: [1],
+      },
+      {
+        id: 2,
+        status: 'open',
+        meta: { assignee: { id: 2 } },
+        participant_ids: [1, 2],
+      },
+      {
+        id: 3,
+        status: 'open',
+        meta: { assignee: { id: 2 } },
+        participant_ids: [2],
+      },
+      { id: 4, status: 'open', meta: { assignee: null }, participant_ids: [1] },
+      { id: 5, status: 'open', meta: { assignee: { id: 2 } } },
+      { id: 6, status: 'open', meta: { assignee: { id: 1 } } },
+    ];
+
+    const idsFor = filtros =>
+      getters
+        .getMineChats(
+          { allConversations: conversas },
+          {},
+          {},
+          { getCurrentUser: { id: 1 } }
+        )({ status: 'open', ...filtros })
+        .map(conversa => conversa.id);
+
+    it('mostra as que sou responsável e as que participo (com ou sem responsável)', () => {
+      expect(idsFor({})).toEqual([1, 2, 4, 6]);
+    });
+
+    it('visão "Participando": só as que participo sem ser o responsável', () => {
+      expect(idsFor({ conversationType: 'participating' })).toEqual([2, 4]);
+    });
+
+    it('assignedOnly (alerta sonoro): só as atribuídas a mim, como antes', () => {
+      expect(idsFor({ assignedOnly: true })).toEqual([1, 6]);
+    });
+  });
 });
