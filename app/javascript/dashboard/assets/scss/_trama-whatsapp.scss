@@ -1033,8 +1033,14 @@ body .trama-wa-aviso.woot-banner.banner {
 
   .trama-lista-busca,
   .trama-lista-abas,
-  .trama-lista-corpo {
+  .trama-lista-corpo,
+  .trama-lista-fim {
     display: none !important;
+  }
+
+  // Coluna de 76 px: nada pode empurrar a largura (gerava barra de rolagem lateral embaixo).
+  .conversations-list {
+    overflow-x: hidden;
   }
 
   .trama-lista-linha {
