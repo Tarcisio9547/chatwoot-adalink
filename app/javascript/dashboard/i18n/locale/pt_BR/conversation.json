@@ -448,6 +448,8 @@
     "NO_PARTICIPANTS_TEXT": "Ninguém está participando!",
     "WATCH_CONVERSATION": "Participar da conversa",
     "YOU_ARE_WATCHING": "Você está participando",
+    "CARD_PARTICIPATING_ASSIGNEE": "Participando · resp.: {name}",
+    "CARD_PARTICIPATING_UNASSIGNED": "Participando · sem responsável",
     "API": {
       "ERROR_MESSAGE": "Não foi possível atualizar, tente novamente!",
       "SUCCESS_MESSAGE": "Participantes atualizados!"

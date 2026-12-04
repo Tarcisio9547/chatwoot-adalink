@@ -70,7 +70,25 @@ const inboxesList = useMapGetter('inboxes/getInboxes');
 const activeInbox = useMapGetter('getSelectedInbox');
 const accountId = useMapGetter('getCurrentAccountId');
 
+const currentUserId = useMapGetter('getCurrentUserID');
+
 const chatMetadata = computed(() => props.chat.meta || {});
+
+// Adalink: "Minhas" também lista as conversas em que sou participante. Quando o
+// responsável é outra pessoa (ou ninguém), a linha avisa em texto discreto. Usa
+// participant_ids (lista e eventos ao vivo) e meta.assignee; sem o campo, nada.
+const participatingNote = computed(() => {
+  if (props.compact) return null;
+  const userId = currentUserId.value;
+  if (!userId) return null;
+  const isParticipant = (props.chat.participant_ids || []).includes(userId);
+  const assignee = chatMetadata.value.assignee;
+  if (!isParticipant || assignee?.id === userId) return null;
+  return {
+    hasAssignee: !!assignee,
+    assigneeName: assignee?.available_name || assignee?.name || '',
+  };
+});
 
 const senderId = computed(() => chatMetadata.value.sender?.id);
 
@@ -346,6 +364,18 @@ const deleteConversation = () => {
           {{ unreadCount > 99 ? '99+' : unreadCount }}
         </span>
       </div>
+      <p
+        v-if="participatingNote"
+        class="trama-lista-participando my-0 mt-0.5 text-xs text-n-slate-11 overflow-hidden text-ellipsis whitespace-nowrap"
+      >
+        {{
+          participatingNote.hasAssignee
+            ? $t('CONVERSATION_PARTICIPANTS.CARD_PARTICIPATING_ASSIGNEE', {
+                name: participatingNote.assigneeName,
+              })
+            : $t('CONVERSATION_PARTICIPANTS.CARD_PARTICIPATING_UNASSIGNED')
+        }}
+      </p>
       <CardLabels
         v-if="showLabelsSection"
         :conversation-labels="chat.labels"

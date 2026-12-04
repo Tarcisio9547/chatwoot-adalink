@@ -448,6 +448,8 @@
     "NO_PARTICIPANTS_TEXT": "No one is participating!.",
     "WATCH_CONVERSATION": "Join conversation",
     "YOU_ARE_WATCHING": "You are participating",
+    "CARD_PARTICIPATING_ASSIGNEE": "Participating · assignee: {name}",
+    "CARD_PARTICIPATING_UNASSIGNED": "Participating · unassigned",
     "API": {
       "ERROR_MESSAGE": "Could not update, try again!",
       "SUCCESS_MESSAGE": "Participants updated!"
