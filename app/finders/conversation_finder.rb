@@ -126,7 +126,7 @@ class ConversationFinder
   def filter_by_assignee_type
     case @assignee_type
     when 'me'
-      @conversations = @conversations.assigned_to(current_user)
+      @conversations = mine_scope(@conversations)
     when 'unassigned'
       @conversations = @conversations.unassigned
     when 'assigned'
@@ -143,8 +143,11 @@ class ConversationFinder
     when 'participating'
       # Adalink: parte do que o PermissionFilterService já liberou (find_all_conversations) e só
       # mantém onde o usuário participa. Antes esta visão ignorava o papel e listava tudo.
+      # "Minhas" já traz as conversas em que o usuário é responsável; aqui ficam só as em que ele
+      # participa SEM ser o responsável (responsável é participante automático), senão a visão
+      # repetiria "Minhas". IS DISTINCT FROM mantém as sem responsável (NULL); where.not as descartaria.
       participating_ids = current_user.participating_conversations.where(account_id: current_account.id).select(:id)
-      @conversations = @conversations.where(id: participating_ids)
+      @conversations = @conversations.where(id: participating_ids).where('conversations.assignee_id IS DISTINCT FROM ?', current_user.id)
     when 'unattended'
       @conversations = @conversations.unattended
     end
@@ -191,9 +194,23 @@ class ConversationFinder
     @conversations = @conversations.where(contact_inboxes: { source_id: params[:source_id] })
   end
 
+  # Adalink: "Minhas" = conversas em que sou o responsável OU participante. Parte sempre do
+  # @conversations já filtrado pelo PermissionFilterService (papel, caixas, participações), então
+  # não libera nada que o usuário já não pudesse listar; só deixa de esconder a conversa em que
+  # ele foi adicionado como participante (a aba "Todas" fica escondida para agente no Trama).
+  # Subconsulta em vez de JOIN para não duplicar linhas nem brigar com o UNION do papel custom.
+  # A participação só conta fora das caixas Channel::Api (WhatsApp pessoal e Evolution): o Trama
+  # põe o gestor como participante de toda conversa pessoal marcada como cliente, o que lotaria o
+  # "Minhas" dele. A conversa atribuída a mim entra de qualquer caixa. "Participando" não muda.
+  def mine_scope(relation)
+    ids = ConversationParticipant.joins(conversation: :inbox).where(user_id: current_user.id, account_id: current_account.id)
+                                 .where.not(inboxes: { channel_type: 'Channel::Api' }).select(:conversation_id)
+    relation.where('conversations.assignee_id = :user_id OR conversations.id IN (:ids)', user_id: current_user.id, ids: ids)
+  end
+
   def set_count_for_all_conversations
     [
-      @conversations.assigned_to(current_user).count,
+      mine_scope(@conversations).count,
       @conversations.unassigned.count,
       @conversations.count
     ]

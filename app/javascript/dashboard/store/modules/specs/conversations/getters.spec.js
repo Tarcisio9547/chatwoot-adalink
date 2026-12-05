@@ -685,4 +685,135 @@ describe('#getters', () => {
       expect(idsFor(['conversation_manage'])).toEqual([1, 2, 3, 4]);
     });
   });
+
+  describe('#getMineChats (Minhas inclui participando)', () => {
+    const conversas = [
+      {
+        id: 1,
+        status: 'open',
+        meta: { assignee: { id: 1 } },
+        participant_ids: [1],
+      },
+      {
+        id: 2,
+        status: 'open',
+        meta: { assignee: { id: 2 } },
+        participant_ids: [1, 2],
+      },
+      {
+        id: 3,
+        status: 'open',
+        meta: { assignee: { id: 2 } },
+        participant_ids: [2],
+      },
+      { id: 4, status: 'open', meta: { assignee: null }, participant_ids: [1] },
+      { id: 5, status: 'open', meta: { assignee: { id: 2 } } },
+      { id: 6, status: 'open', meta: { assignee: { id: 1 } } },
+    ];
+
+    const idsFor = filtros =>
+      getters
+        .getMineChats(
+          { allConversations: conversas },
+          {},
+          {},
+          { getCurrentUser: { id: 1 } }
+        )({ status: 'open', ...filtros })
+        .map(conversa => conversa.id);
+
+    it('mostra as que sou responsável e as que participo (com ou sem responsável)', () => {
+      expect(idsFor({})).toEqual([1, 2, 4, 6]);
+    });
+
+    it('visão "Participando": só as que participo sem ser o responsável', () => {
+      expect(idsFor({ conversationType: 'participating' })).toEqual([2, 4]);
+    });
+
+    it('assignedOnly (alerta sonoro): só as atribuídas a mim, como antes', () => {
+      expect(idsFor({ assignedOnly: true })).toEqual([1, 6]);
+    });
+  });
+
+  describe('#getMineChats (participação em caixa Channel::Api não conta)', () => {
+    const conversas = [
+      // participo, WhatsApp pessoal/Evolution (tipo na lista: meta.channel)
+      {
+        id: 1,
+        status: 'open',
+        inbox_id: 10,
+        meta: { assignee: { id: 2 }, channel: 'Channel::Api' },
+        participant_ids: [1, 2],
+      },
+      // participo, WhatsApp oficial (tipo no evento ao vivo: channel)
+      {
+        id: 2,
+        status: 'open',
+        inbox_id: 20,
+        channel: 'Channel::Whatsapp',
+        meta: { assignee: { id: 2 } },
+        participant_ids: [1, 2],
+      },
+      // atribuída a mim em caixa Channel::Api
+      {
+        id: 3,
+        status: 'open',
+        inbox_id: 10,
+        meta: { assignee: { id: 1 }, channel: 'Channel::Api' },
+        participant_ids: [1],
+      },
+      // participo, sem tipo no payload: vem do store de caixas (Api)
+      {
+        id: 4,
+        status: 'open',
+        inbox_id: 10,
+        meta: { assignee: null },
+        participant_ids: [1],
+      },
+      // participo, sem tipo no payload: vem do store de caixas (WhatsApp)
+      {
+        id: 5,
+        status: 'open',
+        inbox_id: 20,
+        meta: { assignee: null },
+        participant_ids: [1],
+      },
+    ];
+    const caixas = {
+      10: { id: 10, channel_type: 'Channel::Api' },
+      20: { id: 20, channel_type: 'Channel::Whatsapp' },
+    };
+
+    const idsFor = filtros =>
+      getters
+        .getMineChats(
+          { allConversations: conversas },
+          {},
+          {},
+          {
+            getCurrentUser: { id: 1 },
+            'inboxes/getInbox': id => caixas[id] || {},
+          }
+        )({ status: 'open', ...filtros })
+        .map(conversa => conversa.id);
+
+    it('participante em Channel::Api NÃO entra; em Channel::Whatsapp entra; atribuída em Api entra', () => {
+      const ids = idsFor({});
+      expect(ids).not.toContain(1);
+      expect(ids).toContain(2);
+      expect(ids).toContain(3);
+    });
+
+    it('sem tipo no payload, usa o tipo da caixa no store', () => {
+      const ids = idsFor({});
+      expect(ids).not.toContain(4);
+      expect(ids).toContain(5);
+      expect(ids).toEqual([2, 3, 5]);
+    });
+
+    it('visão "Participando" não muda: todas as participações exceto as que sou responsável', () => {
+      expect(idsFor({ conversationType: 'participating' })).toEqual([
+        1, 2, 4, 5,
+      ]);
+    });
+  });
 });
