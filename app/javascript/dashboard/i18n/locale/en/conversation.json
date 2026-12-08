@@ -324,7 +324,11 @@
       "ENVIAR_POR": "Send from",
       "ESCOLHA_CAIXA": "Choose the inbox",
       "SEM_CAIXA": "No WhatsApp inbox available for this contact.",
-      "ERRO_ABRIR": "Could not open this contact. Please try again."
+      "ERRO_ABRIR": "Could not open this contact. Please try again.",
+      "NOME_LABEL": "Contact name",
+      "NOME_AJUDA": "New number: type the name to send",
+      "NOME_INVALIDO": "Use at least 2 characters, including letters",
+      "NOME_FALTA": "Type the contact name to send"
     },
     "TRAMA_LISTA": {
       "NOVA_CONVERSA": "New conversation",

@@ -11,9 +11,13 @@ defineProps({
     type: Object,
     default: () => ({}),
   },
+  askContactName: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(['sendMessage', 'resetTemplate']);
+const emit = defineEmits(['sendMessage', 'resetTemplate', 'contactNameInput']);
 
 const handleSendMessage = payload => {
   emit('sendMessage', payload);
@@ -25,28 +29,34 @@ const handleResetTemplate = () => {
 </script>
 
 <template>
-  <div class="w-full">
+  <div class="trama-tpl-form w-full">
     <WhatsAppTemplateParser
       :template="template"
       :prefill="prefill"
+      :ask-contact-name="askContactName"
       @send-message="handleSendMessage"
       @reset-template="handleResetTemplate"
+      @contact-name-input="emit('contactNameInput', $event)"
     >
-      <template #actions="{ sendMessage, resetTemplate, disabled }">
-        <footer class="flex gap-2 justify-end">
-          <NextButton
-            faded
-            slate
-            type="reset"
-            :label="$t('WHATSAPP_TEMPLATES.PARSER.GO_BACK_LABEL')"
-            @click="resetTemplate"
-          />
-          <NextButton
-            type="button"
-            :label="$t('WHATSAPP_TEMPLATES.PARSER.SEND_MESSAGE_LABEL')"
-            :disabled="disabled"
-            @click="sendMessage"
-          />
+      <template #actions="{ sendMessage, resetTemplate, disabled, missing }">
+        <footer class="trama-modelos-rodape">
+          <p class="trama-modelos-falta" aria-live="polite">{{ missing }}</p>
+          <div class="trama-modelos-acoes">
+            <NextButton
+              faded
+              slate
+              type="reset"
+              :label="$t('WHATSAPP_TEMPLATES.PARSER.GO_BACK_LABEL')"
+              @click="resetTemplate"
+            />
+            <NextButton
+              type="button"
+              class="trama-modelos-enviar"
+              :label="$t('WHATSAPP_TEMPLATES.PARSER.SEND_MESSAGE_LABEL')"
+              :disabled="disabled"
+              @click="sendMessage"
+            />
+          </div>
         </footer>
       </template>
     </WhatsAppTemplateParser>

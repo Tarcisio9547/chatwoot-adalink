@@ -10,7 +10,10 @@ import {
   descartarRascunho,
   useTramaNovaConversa,
 } from 'dashboard/composables/useTramaNovaConversa';
-import { isCaixaOficial } from 'dashboard/helper/tramaNovaConversaHelper';
+import {
+  isCaixaOficial,
+  nomeValido,
+} from 'dashboard/helper/tramaNovaConversaHelper';
 import {
   appendSignature,
   getEffectiveChannelType,
@@ -44,7 +47,24 @@ const caixa = computed(() =>
   caixas.value.find(item => item.id === rascunho.value?.caixaId)
 );
 const oficial = computed(() => isCaixaOficial(caixa.value));
-const travado = computed(() => !caixa.value || oficial.value);
+// Número novo precisa de nome antes do envio. No oficial ele é digitado no
+// próprio modal do modelo; nas caixas sem modelo, no centro do painel.
+const numeroNovo = computed(() => !contato.value.id);
+const pedeNomeNoCentro = computed(
+  () => numeroNovo.value && !!caixa.value && !oficial.value
+);
+const faltaNome = computed(
+  () => pedeNomeNoCentro.value && !nomeValido(rascunho.value?.nome)
+);
+const nomeRecusado = computed(
+  () => faltaNome.value && !!rascunho.value?.nome?.trim()
+);
+const nomeDoCliente = computed(
+  () => contato.value.name || rascunho.value?.nome?.trim() || ''
+);
+const travado = computed(
+  () => !caixa.value || oficial.value || faltaNome.value
+);
 const titulo = computed(
   () => contato.value.name || contato.value.phoneNumber || contato.value.email
 );
@@ -56,8 +76,11 @@ const subtitulo = computed(() =>
 
 const placeholder = computed(() => {
   if (!caixa.value) return t('CONVERSATION.TRAMA_NOVA.ESCOLHA_CAIXA');
-  return oficial.value
-    ? t('CONVERSATION.FOOTER.MESSAGING_RESTRICTED_WHATSAPP')
+  if (oficial.value) {
+    return t('CONVERSATION.FOOTER.MESSAGING_RESTRICTED_WHATSAPP');
+  }
+  return faltaNome.value
+    ? t('CONVERSATION.TRAMA_NOVA.NOME_FALTA')
     : t('CONVERSATION.TRAMA_BARRA.PLACEHOLDER');
 });
 
@@ -105,12 +128,19 @@ watch(chaveDoModal, () => {
   fecharCaixas();
 });
 
+// O campo é recriado a cada contato (key), então o foco volta para ele.
+const campoNome = ref(null);
+watch(campoNome, campo => campo?.focus(), { flush: 'post' });
+
 const abrirModelos = () => {
   menuAberto.value = false;
   modelosAbertos.value = true;
 };
 
 const enviarModelo = modelo => enviar({ modelo });
+const guardarNome = nome => {
+  if (rascunho.value) rascunho.value.nome = nome;
+};
 
 // Mesma assinatura que a janela "Nova conversa" acrescenta quando ligada.
 const comAssinatura = texto => {
@@ -240,7 +270,41 @@ const inserirEmoji = emoji => {
     <div
       class="trama-chat-fundo flex flex-1 justify-center items-start min-h-0 overflow-y-auto"
     >
-      <span class="trama-sistema px-3 py-1 text-xs text-center">
+      <div
+        v-if="pedeNomeNoCentro"
+        :key="rascunho.chave"
+        class="trama-rascunho-nome"
+      >
+        <label for="trama-rascunho-nome">
+          {{ t('CONVERSATION.TRAMA_NOVA.NOME_LABEL') }}
+        </label>
+        <input
+          id="trama-rascunho-nome"
+          ref="campoNome"
+          v-model="rascunho.nome"
+          type="text"
+          class="reset-base"
+          maxlength="255"
+          autocomplete="off"
+          aria-required="true"
+          :aria-invalid="nomeRecusado"
+          aria-describedby="trama-rascunho-nome-ajuda"
+          :disabled="enviando"
+          data-test-id="trama-rascunho-nome"
+        />
+        <p
+          id="trama-rascunho-nome-ajuda"
+          :class="{ 'is-erro': nomeRecusado }"
+          data-test-id="trama-rascunho-nome-ajuda"
+        >
+          {{
+            nomeRecusado
+              ? t('CONVERSATION.TRAMA_NOVA.NOME_INVALIDO')
+              : t('CONVERSATION.TRAMA_NOVA.NOME_AJUDA')
+          }}
+        </p>
+      </div>
+      <span v-else class="trama-sistema px-3 py-1 text-xs text-center">
         {{ t('CONVERSATION.TRAMA_NOVA.SEM_MENSAGENS') }}
       </span>
     </div>
@@ -343,8 +407,10 @@ const inserirEmoji = emoji => {
       :key="chaveDoModal"
       :inbox-id="caixa.id"
       :show="modelosAbertos"
-      :contact-name="contato.name || ''"
+      :contact-name="nomeDoCliente"
+      :ask-contact-name="numeroNovo"
       @on-send="enviarModelo"
+      @contact-name-input="guardarNome"
       @cancel="modelosAbertos = false"
     />
   </div>
