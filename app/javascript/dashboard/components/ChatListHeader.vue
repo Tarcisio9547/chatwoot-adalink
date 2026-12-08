@@ -7,9 +7,8 @@ import wootConstants from 'dashboard/constants/globals';
 import ConversationBasicFilter from './widgets/conversation/ConversationBasicFilter.vue';
 import SwitchLayout from 'dashboard/routes/dashboard/conversation/search/SwitchLayout.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import ComposeConversation from 'dashboard/components-next/NewConversation/ComposeConversation.vue';
 import { emitter } from 'shared/helpers/mitt';
-import { BUS_EVENTS } from 'shared/constants/busEvents';
+import { isTramaEmbutido } from 'dashboard/helper/tramaNovaConversaHelper';
 
 const props = defineProps({
   pageTitle: { type: String, required: true },
@@ -34,19 +33,10 @@ const { uiSettings, updateUISettings } = useUISettings();
 
 // Trama: dentro do CRM o menu lateral do Chatwoot fica escondido (Dashboard.vue);
 // "nova conversa" e configurações passam para o topo da lista.
-const tramaEmbutido = (() => {
-  try {
-    return window.self !== window.top;
-  } catch (e) {
-    return true;
-  }
-})();
-const abrirNovaConversa = toggle => {
-  toggle();
-  emitter.emit(BUS_EVENTS.NEW_CONVERSATION_MODAL, true);
-};
-const fecharNovaConversa = () => {
-  emitter.emit(BUS_EVENTS.NEW_CONVERSATION_MODAL, false);
+const tramaEmbutido = isTramaEmbutido();
+// "Nova conversa" é buscar o contato no campo da lista (ChatListSearch).
+const focarBusca = () => {
+  emitter.emit('tramaFocarBusca');
 };
 
 const onBasicFilterChange = (value, type) => {
@@ -189,18 +179,16 @@ const toggleConversationLayout = () => {
         />
       </div>
       <template v-if="tramaEmbutido">
-        <ComposeConversation is-modal @close="fecharNovaConversa">
-          <template #trigger="{ toggle }">
-            <NextButton
-              v-tooltip.top-end="$t('CONVERSATION.TRAMA_LISTA.NOVA_CONVERSA')"
-              icon="i-lucide-pen-line"
-              slate
-              xs
-              faded
-              @click="abrirNovaConversa(toggle)"
-            />
-          </template>
-        </ComposeConversation>
+        <NextButton
+          v-tooltip.top-end="$t('CONVERSATION.TRAMA_LISTA.NOVA_CONVERSA')"
+          :aria-label="$t('CONVERSATION.TRAMA_LISTA.NOVA_CONVERSA')"
+          icon="i-lucide-pen-line"
+          slate
+          xs
+          faded
+          data-test-id="trama-nova-conversa"
+          @click="focarBusca"
+        />
         <RouterLink
           v-tooltip.top-end="$t('CONVERSATION.TRAMA_LISTA.CONFIGURACOES')"
           :to="{ name: 'settings_home', params: $route.params }"

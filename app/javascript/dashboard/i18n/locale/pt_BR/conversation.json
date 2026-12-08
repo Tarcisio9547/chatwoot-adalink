@@ -314,6 +314,18 @@
       "JOIN_CALL": "Entrar na chamada",
       "END_CALL": "Encerrar chamada"
     },
+    "TRAMA_NOVA": {
+      "BUSCANDO": "Buscando…",
+      "SEM_RESULTADO": "Nenhum contato encontrado.",
+      "SEM_RESULTADO_DICA": "Digite o telefone com DDD para chamar um número novo.",
+      "CONVERSAR_NUMERO": "Conversar com este número",
+      "BUSCAR_MENSAGENS": "Buscar “{termo}” nas mensagens",
+      "SEM_MENSAGENS": "Ainda não há mensagens com este contato",
+      "ENVIAR_POR": "Enviar por",
+      "ESCOLHA_CAIXA": "Escolha a caixa",
+      "SEM_CAIXA": "Nenhuma caixa de WhatsApp disponível para este contato.",
+      "ERRO_ABRIR": "Não foi possível abrir o contato. Tente novamente."
+    },
     "TRAMA_LISTA": {
       "NOVA_CONVERSA": "Nova conversa",
       "CONFIGURACOES": "Configurações do atendimento",

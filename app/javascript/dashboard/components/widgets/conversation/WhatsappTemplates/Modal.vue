@@ -17,6 +17,12 @@ export default {
       type: Number,
       default: undefined,
     },
+    // Trama: nome do cliente quando ainda não há conversa (rascunho). Sem a
+    // prop, vale o nome da conversa aberta.
+    contactName: {
+      type: String,
+      default: null,
+    },
   },
   emits: ['onSend', 'cancel', 'update:show'],
   data() {
@@ -32,7 +38,8 @@ export default {
     // Nomes usados para preencher sozinho as variáveis do modelo.
     templatePrefill() {
       return {
-        contactName: this.currentChat?.meta?.sender?.name || '',
+        contactName:
+          this.contactName ?? (this.currentChat?.meta?.sender?.name || ''),
         agentName:
           this.currentUser?.available_name || this.currentUser?.name || '',
       };

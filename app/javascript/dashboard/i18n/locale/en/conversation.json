@@ -314,6 +314,18 @@
       "JOIN_CALL": "Join call",
       "END_CALL": "End call"
     },
+    "TRAMA_NOVA": {
+      "BUSCANDO": "Searching…",
+      "SEM_RESULTADO": "No contact found.",
+      "SEM_RESULTADO_DICA": "Type the phone number with area code to message a new number.",
+      "CONVERSAR_NUMERO": "Message this number",
+      "BUSCAR_MENSAGENS": "Search “{termo}” in messages",
+      "SEM_MENSAGENS": "There are no messages with this contact yet",
+      "ENVIAR_POR": "Send from",
+      "ESCOLHA_CAIXA": "Choose the inbox",
+      "SEM_CAIXA": "No WhatsApp inbox available for this contact.",
+      "ERRO_ABRIR": "Could not open this contact. Please try again."
+    },
     "TRAMA_LISTA": {
       "NOVA_CONVERSA": "New conversation",
       "CONFIGURACOES": "Inbox settings",

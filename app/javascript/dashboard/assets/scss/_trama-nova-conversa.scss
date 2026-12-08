@@ -1,0 +1,213 @@
+// Nova conversa (estilo WhatsApp do Trama)
+// Busca de contatos na lista e rascunho no painel central. As cores são as da
+// lista e da barra (claro e escuro já definidos acima).
+.trama-contatos-linha {
+  align-items: center;
+  border-bottom: 1px solid var(--trama-wa-lista-divisoria);
+  color: var(--trama-wa-lista-texto);
+  display: flex;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  text-align: start;
+  width: 100%;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--trama-wa-lista-hover);
+  }
+
+  &.is-ativa {
+    background-color: var(--trama-wa-lista-selecionada);
+  }
+}
+
+.trama-contatos-nome {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.trama-contatos-sub {
+  color: var(--trama-wa-lista-texto2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.trama-contatos-icone {
+  background-color: var(--trama-wa-lista-campo);
+  border-radius: 9999px;
+  color: var(--trama-wa-lista-acento-texto);
+  display: grid;
+  flex-shrink: 0;
+  height: 40px;
+  place-items: center;
+  width: 40px;
+}
+
+.trama-contatos-mensagens {
+  color: var(--trama-wa-lista-acento-texto);
+  font-size: 14px;
+}
+
+.trama-contatos-aviso {
+  color: var(--trama-wa-lista-texto2);
+  font-size: 13.5px;
+  line-height: 20px;
+  margin: 0;
+  padding: 20px 18px;
+  text-align: center;
+}
+
+// Cabeçalho do rascunho: em coluna estreita o "Enviar por" desce uma linha.
+.trama-conv-h.trama-rascunho-cab {
+  align-content: center;
+  // CSS atual que o scss-lint não conhece.
+  // scss-lint:disable PropertySpelling
+  container-type: inline-size;
+  // scss-lint:enable PropertySpelling
+  flex-wrap: wrap;
+  height: auto;
+  // O container-type isola o cabeçalho: sem position e z-index o menu de caixas
+  // fica atrás da conversa.
+  position: relative;
+  // CSS atual que o scss-lint não conhece.
+  // scss-lint:disable PropertySpelling
+  row-gap: 0;
+  // scss-lint:enable PropertySpelling
+  z-index: 20;
+}
+
+@container (max-width: 520px) {
+  .trama-rascunho-cab > * {
+    margin-top: 8px;
+  }
+
+  .trama-rascunho-cab > .trama-rascunho-caixa {
+    flex-basis: 100%;
+    margin-bottom: 8px;
+    max-width: 100%;
+  }
+}
+
+.trama-rascunho-caixa {
+  align-items: center;
+  color: var(--trama-wa-texto-2);
+  display: flex;
+  flex-shrink: 1;
+  font-size: 13px;
+  gap: 8px;
+  margin: 0;
+  max-width: 45%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.trama-rascunho-seletor {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.trama-rascunho-gatilho {
+  align-items: center;
+  background-color: var(--trama-wa-painel);
+  border: 1px solid var(--trama-wa-linha);
+  border-radius: 8px;
+  color: var(--trama-wa-texto);
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  height: 34px;
+  justify-content: space-between;
+  padding: 0 8px 0 10px;
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.trama-rascunho-opcoes {
+  background-color: var(--trama-wa-pop-fundo);
+  border-radius: 12px;
+  box-shadow: var(--trama-wa-pop-sombra);
+  color: var(--trama-wa-texto);
+  list-style: none;
+  margin: 0;
+  max-height: 50vh;
+  max-width: 320px;
+  min-width: 100%;
+  overflow-y: auto;
+  padding: 6px;
+  position: absolute;
+  top: calc(100% + 6px);
+  width: max-content;
+  z-index: 40;
+}
+
+.trama-rascunho-opcao {
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 20px;
+  overflow: hidden;
+  padding: 8px 12px;
+  text-overflow: ellipsis;
+
+  &[aria-selected='true'] {
+    background-color: var(--trama-wa-selecionado);
+    font-weight: 600;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--trama-wa-pop-hover);
+    outline: none;
+  }
+}
+
+.trama-rascunho-texto {
+  background: transparent;
+  border: 0;
+  color: var(--trama-wa-texto);
+  display: block;
+  // CSS atual que o scss-lint não conhece.
+  // scss-lint:disable PropertySpelling
+  field-sizing: content;
+  // scss-lint:enable PropertySpelling
+  font-size: 15px;
+  height: auto;
+  line-height: 20px;
+  margin: 0;
+  max-height: 140px;
+  min-height: 44px;
+  outline: none;
+  padding: 12px 0;
+  resize: none;
+  width: 100%;
+
+  &::placeholder {
+    color: var(--trama-wa-icone);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+// Emojis abrem acima da barra.
+.trama-rascunho-emojis {
+  bottom: calc(100% + 14px);
+  left: 0;
+  position: absolute;
+  z-index: 40;
+
+  .emoji-dialog {
+    position: static;
+
+    &::before {
+      display: none;
+    }
+  }
+}

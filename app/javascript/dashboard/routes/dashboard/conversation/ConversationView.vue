@@ -1,5 +1,12 @@
 <script>
+import { computed, onBeforeUnmount, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { mapGetters } from 'vuex';
+import TramaRascunhoConversa from 'dashboard/components/trama/TramaRascunhoConversa.vue';
+import {
+  descartarRascunho,
+  useTramaNovaConversa,
+} from 'dashboard/composables/useTramaNovaConversa';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useAccount } from 'dashboard/composables/useAccount';
 import ChatList from '../../../components/ChatList.vue';
@@ -18,6 +25,7 @@ export default {
     CmdBarConversationSnooze,
     SidepanelSwitch,
     ConversationSidebar,
+    TramaRascunhoConversa,
   },
   beforeRouteLeave(to, from, next) {
     // Clear selected state if navigating away from a conversation to a route without a conversationId to prevent stale data issues
@@ -57,10 +65,26 @@ export default {
     const { uiSettings, updateUISettings } = useUISettings();
     const { accountId } = useAccount();
 
+    // Trama: rascunho aberto pela busca da lista. Vale só na tela em que foi
+    // aberto; trocar de conversa, caixa ou página descarta.
+    const route = useRoute();
+    const { rascunho } = useTramaNovaConversa();
+    const mostrarRascunho = computed(
+      () => !!rascunho.value && rascunho.value.rota === route.path
+    );
+    watch(
+      () => route.path,
+      path => {
+        if (rascunho.value && rascunho.value.rota !== path) descartarRascunho();
+      }
+    );
+    onBeforeUnmount(descartarRascunho);
+
     return {
       uiSettings,
       updateUISettings,
       accountId,
+      mostrarRascunho,
     };
   },
   data() {
@@ -74,7 +98,9 @@ export default {
       currentChat: 'getSelectedChat',
     }),
     showConversationList() {
-      return this.isOnExpandedLayout ? !this.conversationId : true;
+      return this.isOnExpandedLayout
+        ? !this.conversationId && !this.mostrarRascunho
+        : true;
     },
     showMessageView() {
       return this.conversationId ? true : !this.isOnExpandedLayout;
@@ -206,8 +232,12 @@ export default {
       :is-on-expanded-layout="isOnExpandedLayout"
       @conversation-load="onConversationLoad"
     />
+    <TramaRascunhoConversa
+      v-if="mostrarRascunho"
+      :is-on-expanded-layout="isOnExpandedLayout"
+    />
     <ConversationBox
-      v-if="showMessageView"
+      v-else-if="showMessageView"
       :inbox-id="inboxId"
       :is-on-expanded-layout="isOnExpandedLayout"
     >
