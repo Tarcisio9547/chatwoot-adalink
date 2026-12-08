@@ -149,8 +149,8 @@ defineExpose({ filteredItems, activeIndex });
 </script>
 
 <template>
-  <div class="w-full min-w-0">
-    <div class="flex gap-2 mb-2.5">
+  <div class="trama-tpl-picker w-full min-w-0">
+    <div class="trama-tpl-busca flex gap-2 mb-2.5">
       <div
         class="flex flex-1 gap-1 items-center px-2.5 py-0 min-w-0 rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak hover:outline-n-slate-6 dark:hover:outline-n-slate-6 focus-within:outline-n-brand dark:focus-within:outline-n-brand"
       >
@@ -181,7 +181,7 @@ defineExpose({ filteredItems, activeIndex });
     <div
       ref="listRef"
       role="listbox"
-      class="bg-n-background outline-n-container outline outline-1 rounded-lg max-h-[min(22rem,55vh)] overflow-y-auto overflow-x-hidden p-1"
+      class="trama-tpl-lista bg-n-background outline-n-container outline outline-1 rounded-lg max-h-[min(22rem,55vh)] overflow-y-auto overflow-x-hidden p-1"
     >
       <button
         v-for="(item, index) in filteredItems"

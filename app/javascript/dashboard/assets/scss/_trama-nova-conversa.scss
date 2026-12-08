@@ -245,20 +245,6 @@
   }
 }
 
-// Modelo bloqueado enquanto falta o nome, com o motivo logo abaixo.
-.trama-wa-pop-item:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.trama-rascunho-motivo {
-  color: var(--trama-wa-texto-2);
-  font-size: 12.5px;
-  line-height: 18px;
-  margin: 0;
-  padding: 2px 12px 6px;
-}
-
 // Emojis abrem acima da barra.
 .trama-rascunho-emojis {
   bottom: calc(100% + 14px);

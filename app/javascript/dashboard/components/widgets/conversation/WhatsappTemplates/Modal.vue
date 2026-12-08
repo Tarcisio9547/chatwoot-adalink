@@ -23,8 +23,13 @@ export default {
       type: String,
       default: null,
     },
+    // Trama: número sem contato ainda, o modal pede o nome do cliente.
+    askContactName: {
+      type: Boolean,
+      default: false,
+    },
   },
-  emits: ['onSend', 'cancel', 'update:show'],
+  emits: ['onSend', 'cancel', 'update:show', 'contactNameInput'],
   data() {
     return {
       selectedWaTemplate: null,
@@ -54,9 +59,7 @@ export default {
     },
     modalHeaderContent() {
       return this.selectedWaTemplate
-        ? this.$t('WHATSAPP_TEMPLATES.MODAL.TEMPLATE_SELECTED_SUBTITLE', {
-            templateName: humanizeTemplateName(this.selectedWaTemplate.name),
-          })
+        ? humanizeTemplateName(this.selectedWaTemplate.name)
         : this.$t('WHATSAPP_TEMPLATES.MODAL.SUBTITLE');
     },
   },
@@ -73,35 +76,54 @@ export default {
     onClose() {
       this.$emit('cancel');
     },
+    // Mesmo efeito do X do woot-modal, que aqui fica na faixa.
+    fechar() {
+      this.localShow = false;
+      this.onClose();
+    },
   },
 };
 </script>
 
 <template>
-  <woot-modal v-model:show="localShow" :on-close="onClose" size="modal-big">
-    <woot-modal-header
-      :header-title="$t('WHATSAPP_TEMPLATES.MODAL.TITLE')"
-      :header-content="modalHeaderContent"
+  <woot-modal
+    v-model:show="localShow"
+    :on-close="onClose"
+    :show-close-button="false"
+    size="trama-modelos"
+  >
+    <header class="trama-modelos-faixa">
+      <span class="trama-modelos-icone" aria-hidden="true">
+        <span class="i-ph-whatsapp-logo size-5" />
+      </span>
+      <div class="flex-1 min-w-0">
+        <h2 class="trama-modelos-titulo font-sora">
+          {{ $t('WHATSAPP_TEMPLATES.MODAL.TITLE') }}
+        </h2>
+        <p class="trama-modelos-sub truncate">{{ modalHeaderContent }}</p>
+      </div>
+      <button
+        type="button"
+        class="trama-modelos-fechar"
+        :aria-label="$t('WHATSAPP_TEMPLATES.MODAL.CLOSE')"
+        @click="fechar"
+      >
+        <span class="i-lucide-x size-4" aria-hidden="true" />
+      </button>
+    </header>
+    <TemplatesPicker
+      v-if="!selectedWaTemplate"
+      :inbox-id="inboxId"
+      @on-select="pickTemplate"
     />
-    <div class="row modal-content">
-      <TemplatesPicker
-        v-if="!selectedWaTemplate"
-        :inbox-id="inboxId"
-        @on-select="pickTemplate"
-      />
-      <WhatsAppTemplateReply
-        v-else
-        :template="selectedWaTemplate"
-        :prefill="templatePrefill"
-        @reset-template="onResetTemplate"
-        @send-message="onSendMessage"
-      />
-    </div>
+    <WhatsAppTemplateReply
+      v-else
+      :template="selectedWaTemplate"
+      :prefill="templatePrefill"
+      :ask-contact-name="askContactName"
+      @reset-template="onResetTemplate"
+      @send-message="onSendMessage"
+      @contact-name-input="$emit('contactNameInput', $event)"
+    />
   </woot-modal>
 </template>
-
-<style scoped>
-.modal-content {
-  padding: 1.5625rem 2rem;
-}
-</style>

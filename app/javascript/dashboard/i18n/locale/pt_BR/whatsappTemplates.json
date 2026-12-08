@@ -3,7 +3,8 @@
     "MODAL": {
       "TITLE": "Templates do Whatsapp",
       "SUBTITLE": "Selecione o template do whatsapp que você deseja enviar",
-      "TEMPLATE_SELECTED_SUBTITLE": "Configurar modelo: {templateName}"
+      "TEMPLATE_SELECTED_SUBTITLE": "Configurar modelo: {templateName}",
+      "CLOSE": "Fechar"
     },
     "PICKER": {
       "SEARCH_PLACEHOLDER": "Pesquisar modelos",
@@ -47,6 +48,12 @@
       "MEDIA_URL_LABEL": "Digite a URL {type}",
       "DOCUMENT_NAME_PLACEHOLDER": "Informe o nome do arquivo do documento (ex.: Comprovante_2025.pdf)",
       "BUTTON_PARAMETER": "Insira o parâmetro do botão",
+      "MISSING": {
+        "CONTACT_NAME": "Preencha o nome do cliente",
+        "AGENT_NAME": "Preencha o nome do atendente",
+        "MEDIA": "Informe o link do arquivo",
+        "FIELDS": "Preencha os campos que faltam"
+      },
       "PREFILL": {
         "PENDING_LABEL": "Complete a mensagem",
         "PLACEHOLDER": "Digite o valor",
@@ -54,7 +61,9 @@
         "AGENT_NAME_LABEL": "Nome do atendente",
         "CHANGE_CONTACT": "Alterar nome do cliente",
         "CHANGE_AGENT": "Alterar nome do atendente",
-        "CHANGE_BOTH": "Alterar nome do cliente/atendente"
+        "CHANGE_BOTH": "Alterar nome do cliente/atendente",
+        "BECOMES_NAME": "Será o nome do contato",
+        "BECOMES_NAME_EXTRA": "Será o nome do contato. Não entra na mensagem."
       }
     }
   }

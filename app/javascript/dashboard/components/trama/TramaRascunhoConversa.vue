@@ -47,10 +47,14 @@ const caixa = computed(() =>
   caixas.value.find(item => item.id === rascunho.value?.caixaId)
 );
 const oficial = computed(() => isCaixaOficial(caixa.value));
-// Número novo: sem nome válido nada é enviado (nem texto, nem modelo).
+// Número novo precisa de nome antes do envio. No oficial ele é digitado no
+// próprio modal do modelo; nas caixas sem modelo, no centro do painel.
 const numeroNovo = computed(() => !contato.value.id);
+const pedeNomeNoCentro = computed(
+  () => numeroNovo.value && !!caixa.value && !oficial.value
+);
 const faltaNome = computed(
-  () => numeroNovo.value && !nomeValido(rascunho.value?.nome)
+  () => pedeNomeNoCentro.value && !nomeValido(rascunho.value?.nome)
 );
 const nomeRecusado = computed(
   () => faltaNome.value && !!rascunho.value?.nome?.trim()
@@ -129,12 +133,14 @@ const campoNome = ref(null);
 watch(campoNome, campo => campo?.focus(), { flush: 'post' });
 
 const abrirModelos = () => {
-  if (faltaNome.value) return;
   menuAberto.value = false;
   modelosAbertos.value = true;
 };
 
 const enviarModelo = modelo => enviar({ modelo });
+const guardarNome = nome => {
+  if (rascunho.value) rascunho.value.nome = nome;
+};
 
 // Mesma assinatura que a janela "Nova conversa" acrescenta quando ligada.
 const comAssinatura = texto => {
@@ -264,7 +270,11 @@ const inserirEmoji = emoji => {
     <div
       class="trama-chat-fundo flex flex-1 justify-center items-start min-h-0 overflow-y-auto"
     >
-      <div v-if="numeroNovo" :key="rascunho.chave" class="trama-rascunho-nome">
+      <div
+        v-if="pedeNomeNoCentro"
+        :key="rascunho.chave"
+        class="trama-rascunho-nome"
+      >
         <label for="trama-rascunho-nome">
           {{ t('CONVERSATION.TRAMA_NOVA.NOME_LABEL') }}
         </label>
@@ -337,7 +347,6 @@ const inserirEmoji = emoji => {
                   role="menuitem"
                   class="trama-wa-pop-item"
                   data-test-id="trama-rascunho-modelo"
-                  :disabled="faltaNome"
                   @click="abrirModelos"
                 >
                   <span class="trama-wa-pop-circulo bg-[#00a884]">
@@ -345,9 +354,6 @@ const inserirEmoji = emoji => {
                   </span>
                   {{ t('CONVERSATION.TRAMA_BARRA.MODELO_WHATSAPP') }}
                 </button>
-                <p v-if="faltaNome" class="trama-rascunho-motivo">
-                  {{ t('CONVERSATION.TRAMA_NOVA.NOME_FALTA') }}
-                </p>
               </div>
             </div>
             <button
@@ -402,7 +408,9 @@ const inserirEmoji = emoji => {
       :inbox-id="caixa.id"
       :show="modelosAbertos"
       :contact-name="nomeDoCliente"
+      :ask-contact-name="numeroNovo"
       @on-send="enviarModelo"
+      @contact-name-input="guardarNome"
       @cancel="modelosAbertos = false"
     />
   </div>

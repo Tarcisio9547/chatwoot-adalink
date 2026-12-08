@@ -6,7 +6,10 @@ import ButtonGroup from 'dashboard/components-next/buttonGroup/ButtonGroup.vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useMapGetter } from 'dashboard/composables/store';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { isTramaEmbutido } from 'dashboard/helper/tramaNovaConversaHelper';
 const route = useRoute();
+// Dentro do CRM o botão flutuante cobria o Enviar da conversa.
+const embutido = isTramaEmbutido();
 
 const { uiSettings, updateUISettings } = useUISettings();
 
@@ -36,6 +39,7 @@ const showCopilotLauncher = computed(() => {
     FEATURE_FLAGS.CAPTAIN
   );
   return (
+    !embutido &&
     isCaptainEnabled &&
     !uiSettings.value.is_copilot_panel_open &&
     !isConversationRoute.value

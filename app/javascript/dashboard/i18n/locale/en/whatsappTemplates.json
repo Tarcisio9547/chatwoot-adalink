@@ -3,7 +3,8 @@
     "MODAL": {
       "TITLE": "Whatsapp Templates",
       "SUBTITLE": "Select the whatsapp template you want to send",
-      "TEMPLATE_SELECTED_SUBTITLE": "Configure template: {templateName}"
+      "TEMPLATE_SELECTED_SUBTITLE": "Configure template: {templateName}",
+      "CLOSE": "Close"
     },
     "PICKER": {
       "SEARCH_PLACEHOLDER": "Search Templates",
@@ -47,6 +48,12 @@
       "MEDIA_URL_LABEL": "Enter {type} URL",
       "DOCUMENT_NAME_PLACEHOLDER": "Enter document filename (e.g., Invoice_2025.pdf)",
       "BUTTON_PARAMETER": "Enter button parameter",
+      "MISSING": {
+        "CONTACT_NAME": "Fill in the customer name",
+        "AGENT_NAME": "Fill in the agent name",
+        "MEDIA": "Add the file link",
+        "FIELDS": "Fill in the missing fields"
+      },
       "PREFILL": {
         "PENDING_LABEL": "Complete the message",
         "PLACEHOLDER": "Type the value",
@@ -54,7 +61,9 @@
         "AGENT_NAME_LABEL": "Agent name",
         "CHANGE_CONTACT": "Change customer name",
         "CHANGE_AGENT": "Change agent name",
-        "CHANGE_BOTH": "Change customer/agent name"
+        "CHANGE_BOTH": "Change customer/agent name",
+        "BECOMES_NAME": "This will be the contact name",
+        "BECOMES_NAME_EXTRA": "This will be the contact name. Not part of the message."
       }
     }
   }

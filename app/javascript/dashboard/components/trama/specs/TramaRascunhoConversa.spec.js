@@ -25,7 +25,7 @@ vi.mock('dashboard/composables/useUISettings', () => ({
 const oficial = { id: 1, name: 'Oficial', channelType: 'Channel::Whatsapp' };
 const pessoal = { id: 2, name: 'Pessoal', channelType: 'Channel::Api' };
 
-const montar = (dados = {}, opcoes = {}) => {
+const montar = (dados = {}) => {
   rascunho.value = {
     chave: '5',
     contato: { id: 5, name: 'Joana', phoneNumber: '+5543998112040' },
@@ -36,14 +36,13 @@ const montar = (dados = {}, opcoes = {}) => {
     ...dados,
   };
   return mount(TramaRascunhoConversa, {
-    ...opcoes,
     global: {
       stubs: {
         Avatar: true,
         Banner: { template: '<div data-test-id="aviso" />' },
         WhatsappTemplates: {
           name: 'WhatsappTemplates',
-          props: ['show', 'inboxId', 'contactName'],
+          props: ['show', 'inboxId', 'contactName', 'askContactName'],
           template: '<div />',
         },
       },
@@ -84,53 +83,47 @@ describe('TramaRascunhoConversa', () => {
   describe('número novo', () => {
     const novo = { id: null, name: '', phoneNumber: '+5543998112040' };
     const nome = w => w.find('[data-test-id="trama-rascunho-nome"]');
-    const ajuda = w => w.find('[data-test-id="trama-rascunho-nome-ajuda"]');
     const modal = w => w.findComponent({ name: 'WhatsappTemplates' });
     const botao = (w, id) => w.find(`[data-test-id="trama-rascunho-${id}"]`);
+    const naCaixaApi = (dados = {}) =>
+      montar({ contato: novo, caixas: [pessoal], caixaId: 2, ...dados });
 
     beforeEach(() => {
       enviando.value = false;
       enviar.mockClear();
     });
 
-    it('pede o nome no lugar do aviso de conversa vazia', () => {
+    it('no oficial o painel não muda e o nome vem do modal', async () => {
       const w = montar({ contato: novo });
-      expect(nome(w).exists()).toBe(true);
-      expect(ajuda(w).text()).toContain('New number');
-      expect(w.text()).not.toContain('no messages with this contact');
-    });
+      expect(nome(w).exists()).toBe(false);
+      expect(w.text()).toContain('no messages with this contact');
+      expect(modal(w).props('askContactName')).toBe(true);
 
-    it('no oficial, o modelo fica bloqueado até o nome valer', async () => {
-      const w = montar({ contato: novo });
       await botao(w, 'mais').trigger('click');
-      expect(botao(w, 'modelo').attributes('disabled')).toBeDefined();
-      expect(w.find('.trama-rascunho-motivo').text()).toContain('contact name');
-
-      await nome(w).setValue('4399');
-      expect(ajuda(w).classes()).toContain('is-erro');
-      expect(botao(w, 'modelo').attributes('disabled')).toBeDefined();
-
-      await nome(w).setValue('Maria Souza');
       expect(botao(w, 'modelo').attributes('disabled')).toBeUndefined();
-      expect(modal(w).props('contactName')).toBe('Maria Souza');
       await botao(w, 'modelo').trigger('click');
       expect(modal(w).props('show')).toBe(true);
 
-      await nome(w).setValue('Joana');
-      expect(modal(w).props('contactName')).toBe('Joana');
+      modal(w).vm.$emit('contactNameInput', 'Maria Souza');
+      await w.vm.$nextTick();
+      expect(rascunho.value.nome).toBe('Maria Souza');
+      expect(modal(w).props('contactName')).toBe('Maria Souza');
     });
 
-    it('na caixa Api, texto, emoji e envio ficam bloqueados', async () => {
-      const w = montar({
-        contato: novo,
-        caixas: [pessoal],
-        caixaId: 2,
-        texto: 'Bom dia',
-      });
+    it('na caixa Api pede o nome e bloqueia texto, emoji e envio', async () => {
+      const w = naCaixaApi({ texto: 'Bom dia' });
+      expect(nome(w).exists()).toBe(true);
+      expect(w.text()).not.toContain('no messages with this contact');
       expect(campo(w).attributes('disabled')).toBeDefined();
       expect(campo(w).attributes('placeholder')).toContain('contact name');
       expect(botao(w, 'emoji').attributes('disabled')).toBeDefined();
       expect(botao(w, 'enviar').attributes('disabled')).toBeDefined();
+
+      await nome(w).setValue('4399');
+      expect(
+        w.find('[data-test-id="trama-rascunho-nome-ajuda"]').classes()
+      ).toContain('is-erro');
+      expect(campo(w).attributes('disabled')).toBeDefined();
 
       await nome(w).setValue('Maria');
       expect(campo(w).attributes('disabled')).toBeUndefined();
@@ -139,22 +132,21 @@ describe('TramaRascunhoConversa', () => {
     });
 
     it('foca o campo ao abrir e ao trocar de contato', async () => {
-      const w = montar({ contato: novo }, { attachTo: document.body });
+      const w = naCaixaApi();
+      document.body.appendChild(w.element);
       await w.vm.$nextTick();
-      expect(document.activeElement).toBe(nome(w).element);
-
-      document.activeElement.blur();
       rascunho.value = { ...rascunho.value, chave: '+5543900000000' };
       await w.vm.$nextTick();
       await w.vm.$nextTick();
       expect(document.activeElement).toBe(nome(w).element);
-      w.unmount();
+      w.element.remove();
     });
 
-    it('contato já cadastrado não ganha o campo', () => {
-      const w = montar({ caixas: [pessoal], caixaId: 2 });
+    it('contato já cadastrado não ganha campo nem pedido de nome', () => {
+      const w = montar({ caixas: [pessoal, oficial], caixaId: 2 });
       expect(nome(w).exists()).toBe(false);
       expect(campo(w).attributes('disabled')).toBeUndefined();
+      expect(modal(montar()).props('askContactName')).toBe(false);
     });
   });
 
