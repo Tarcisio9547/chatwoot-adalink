@@ -375,7 +375,7 @@ defineExpose({
       <div
         class="trama-tpl-previa flex flex-col gap-4 p-4 mb-4 rounded-lg bg-n-alpha-black2"
       >
-        <div class="flex justify-between items-center">
+        <div class="trama-tpl-meta flex justify-between items-center">
           <h3 class="text-sm font-medium text-n-slate-12 break-words min-w-0">
             {{ templateTitle }}
           </h3>
@@ -384,7 +384,7 @@ defineExpose({
           </span>
         </div>
 
-        <div class="flex flex-col gap-2">
+        <div class="trama-tpl-texto flex flex-col gap-2">
           <div class="rounded-md">
             <div
               v-if="isPrefillMode"
@@ -400,7 +400,7 @@ defineExpose({
           </div>
         </div>
 
-        <div class="text-xs text-n-slate-11">
+        <div class="trama-tpl-meta text-xs text-n-slate-11">
           {{ categoryLabel }}
         </div>
       </div>

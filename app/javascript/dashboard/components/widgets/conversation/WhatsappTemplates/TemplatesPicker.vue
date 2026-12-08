@@ -22,6 +22,8 @@ const props = defineProps({
 
 const emit = defineEmits(['onSelect']);
 
+const PER_PAGE = 6;
+
 const { t } = useI18n();
 const store = useStore();
 const query = ref('');
@@ -95,6 +97,25 @@ watch(query, () => {
   activeIndex.value = 0;
 });
 
+// A página é a do item marcado: as setas do teclado atravessam as páginas sem
+// um segundo estado para manter em sincronia.
+const pageCount = computed(() =>
+  Math.max(1, Math.ceil(filteredItems.value.length / PER_PAGE))
+);
+const page = computed(() => Math.floor(activeIndex.value / PER_PAGE));
+const pageStart = computed(() => page.value * PER_PAGE);
+const pageItems = computed(() =>
+  filteredItems.value.slice(pageStart.value, pageStart.value + PER_PAGE)
+);
+
+// Sincronizar os modelos pode encurtar a lista com a última página aberta.
+watch(
+  () => filteredItems.value.length,
+  total => {
+    if (activeIndex.value >= total) activeIndex.value = Math.max(total - 1, 0);
+  }
+);
+
 const scrollActiveIntoView = () => {
   nextTick(() => {
     const element = listRef.value?.querySelector(
@@ -112,6 +133,11 @@ const moveActive = step => {
   const total = filteredItems.value.length;
   if (!total) return;
   activeIndex.value = (activeIndex.value + step + total) % total;
+  scrollActiveIntoView();
+};
+
+const goToPage = target => {
+  activeIndex.value = target * PER_PAGE;
   scrollActiveIntoView();
 };
 
@@ -141,16 +167,18 @@ const refreshTemplates = async () => {
   }
 };
 
-onMounted(() => {
+const focusSearch = () => {
   nextTick(() => searchInput.value?.focus());
-});
+};
 
-defineExpose({ filteredItems, activeIndex });
+onMounted(focusSearch);
+
+defineExpose({ filteredItems, activeIndex, focusSearch });
 </script>
 
 <template>
   <div class="trama-tpl-picker w-full min-w-0">
-    <div class="trama-tpl-busca flex gap-2 mb-2.5">
+    <div class="trama-tpl-busca flex gap-2">
       <div
         class="flex flex-1 gap-1 items-center px-2.5 py-0 min-w-0 rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak hover:outline-n-slate-6 dark:hover:outline-n-slate-6 focus-within:outline-n-brand dark:focus-within:outline-n-brand"
       >
@@ -181,23 +209,23 @@ defineExpose({ filteredItems, activeIndex });
     <div
       ref="listRef"
       role="listbox"
-      class="trama-tpl-lista bg-n-background outline-n-container outline outline-1 rounded-lg max-h-[min(22rem,55vh)] overflow-y-auto overflow-x-hidden p-1"
+      class="trama-tpl-lista flex overflow-x-hidden overflow-y-auto flex-col flex-1 min-h-0"
     >
       <button
-        v-for="(item, index) in filteredItems"
+        v-for="(item, offset) in pageItems"
         :key="item.key"
         type="button"
         role="option"
-        :data-index="index"
+        :data-index="pageStart + offset"
         data-test-id="template-option"
-        :aria-selected="index === activeIndex"
-        class="block px-2.5 py-2 w-full min-w-0 text-left rounded-md cursor-pointer"
+        :aria-selected="pageStart + offset === activeIndex"
+        class="flex flex-col grow-0 shrink basis-[52px] justify-center px-5 w-full min-w-0 min-h-[42px] text-left cursor-pointer"
         :class="
-          index === activeIndex
+          pageStart + offset === activeIndex
             ? 'bg-n-alpha-2 dark:bg-n-solid-3'
             : 'hover:bg-n-alpha-1 dark:hover:bg-n-solid-2'
         "
-        @mousemove="activeIndex = index"
+        @mousemove="activeIndex = pageStart + offset"
         @click="selectTemplate(item)"
       >
         <span class="flex gap-2 justify-between items-baseline min-w-0">
@@ -211,11 +239,11 @@ defineExpose({ filteredItems, activeIndex });
             {{ item.meta }}
           </span>
         </span>
-        <span class="block mt-0.5 text-xs truncate text-n-slate-11">
+        <span class="block text-xs truncate text-n-slate-11">
           {{ item.body }}
         </span>
       </button>
-      <div v-if="!filteredItems.length" class="py-8 text-center">
+      <div v-if="!filteredItems.length" class="px-5 py-8 text-center">
         <div v-if="query && whatsAppTemplateMessages.length">
           <p>
             {{ t('WHATSAPP_TEMPLATES.PICKER.NO_TEMPLATES_FOUND') }}
@@ -228,6 +256,41 @@ defineExpose({ filteredItems, activeIndex });
           </p>
         </div>
       </div>
+    </div>
+    <div class="trama-modelos-rodape trama-tpl-paginas">
+      <span class="trama-tpl-total" data-test-id="template-total">
+        {{ t('WHATSAPP_TEMPLATES.PICKER.TOTAL', filteredItems.length) }}
+      </span>
+      <button
+        type="button"
+        class="trama-tpl-seta"
+        data-test-id="template-prev"
+        :disabled="page === 0"
+        :aria-label="t('WHATSAPP_TEMPLATES.PICKER.PREVIOUS_PAGE')"
+        @mousedown.prevent
+        @click="goToPage(page - 1)"
+      >
+        <span class="i-lucide-chevron-left size-4" aria-hidden="true" />
+      </button>
+      <span class="trama-tpl-pagina" data-test-id="template-page">
+        {{
+          t('WHATSAPP_TEMPLATES.PICKER.PAGE', {
+            page: page + 1,
+            pages: pageCount,
+          })
+        }}
+      </span>
+      <button
+        type="button"
+        class="trama-tpl-seta"
+        data-test-id="template-next"
+        :disabled="page + 1 >= pageCount"
+        :aria-label="t('WHATSAPP_TEMPLATES.PICKER.NEXT_PAGE')"
+        @mousedown.prevent
+        @click="goToPage(page + 1)"
+      >
+        <span class="i-lucide-chevron-right size-4" aria-hidden="true" />
+      </button>
     </div>
   </div>
 </template>

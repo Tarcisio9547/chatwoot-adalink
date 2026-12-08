@@ -8,6 +8,10 @@
     },
     "PICKER": {
       "SEARCH_PLACEHOLDER": "Search Templates",
+      "TOTAL": "No templates | {count} template | {count} templates",
+      "PAGE": "Page {page} of {pages}",
+      "PREVIOUS_PAGE": "Previous page",
+      "NEXT_PAGE": "Next page",
       "NO_TEMPLATES_FOUND": "No templates found for",
       "HEADER": "Header",
       "BODY": "Body",

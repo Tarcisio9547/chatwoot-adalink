@@ -15,6 +15,10 @@ $trama-modelos-rodape-escuro: #18212f;
 $trama-modelos-linha-escuro: #374151;
 $trama-modelos-texto-escuro: #9ca3af;
 $trama-modelos-sombra: rgba(10, 20, 35, 0.3);
+$trama-modelos-wa-fundo: #efeae2;
+$trama-modelos-wa-bolha: #d9fdd3;
+$trama-modelos-wa-fundo-escuro: #0b141a;
+$trama-modelos-wa-bolha-escuro: #005c4b;
 
 .modal-mask .modal-container.trama-modelos {
   background-color: $trama-modelos-corpo;
@@ -22,6 +26,7 @@ $trama-modelos-sombra: rgba(10, 20, 35, 0.3);
   box-shadow: 0 24px 60px $trama-modelos-sombra;
   display: flex;
   flex-direction: column;
+  height: 580px;
   max-height: calc(100% - 24px);
   max-width: calc(100% - 24px);
   overflow: hidden;
@@ -83,17 +88,20 @@ $trama-modelos-sombra: rgba(10, 20, 35, 0.3);
   }
 }
 
-// Passo 1: a busca fica parada e a lista rola.
+// Passo 1: uma página de modelos entre a busca e a paginação, que não rolam.
+// A lista só rola quando a tela é baixa demais para a página inteira.
 .trama-modelos .trama-tpl-picker {
+  background-color: $trama-modelos-branco;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
-  padding: 16px;
 }
 
 .trama-modelos .trama-tpl-busca {
+  border-bottom: 1px solid $trama-modelos-linha;
   flex-shrink: 0;
+  padding: 12px 20px;
 
   > * {
     background-color: $trama-modelos-branco;
@@ -106,12 +114,42 @@ $trama-modelos-sombra: rgba(10, 20, 35, 0.3);
   }
 }
 
-.trama-modelos .trama-tpl-lista {
+.trama-modelos .trama-tpl-lista [role='option'] {
+  border-bottom: 1px solid $trama-modelos-linha;
+  border-radius: 0;
+}
+
+.trama-modelos .trama-tpl-paginas {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.trama-tpl-total {
+  color: $trama-modelos-texto;
+  flex: 1 1 0;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.trama-tpl-pagina {
+  color: $trama-modelos-texto;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.trama-tpl-seta {
   background-color: $trama-modelos-branco;
-  border-radius: 10px;
-  flex: 1 1 auto;
-  max-height: none;
-  min-height: 0;
+  border: 1px solid $trama-modelos-linha;
+  display: grid;
+  flex-shrink: 0;
+  height: 34px;
+  place-items: center;
+  width: 34px;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
 }
 
 // Passo 2: o corpo rola; faixa e rodapé não.
@@ -130,17 +168,33 @@ $trama-modelos-sombra: rgba(10, 20, 35, 0.3);
   padding: 16px;
 }
 
-.trama-modelos .trama-tpl-previa,
+// Prévia como no WhatsApp. A mensagem longa rola por dentro, para os campos
+// ficarem à vista. Nome e categoria do modelo já aparecem antes.
+.trama-modelos .trama-tpl-previa {
+  background-color: $trama-modelos-wa-fundo;
+  border-radius: 14px;
+  margin: 0 0 12px;
+  max-height: min(200px, 32vh);
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.trama-modelos .trama-tpl-meta {
+  display: none;
+}
+
+.trama-modelos .trama-tpl-texto {
+  background-color: $trama-modelos-wa-bolha;
+  border-radius: 10px;
+  flex-shrink: 0;
+  padding: 10px 12px;
+}
+
 .trama-modelos .trama-tpl-campos {
   background-color: $trama-modelos-branco;
   border: 1px solid $trama-modelos-linha;
   border-radius: 10px;
-  margin: 0 0 12px;
   padding: 14px;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
 }
 
 .trama-modelos input {
@@ -187,12 +241,40 @@ $trama-modelos-sombra: rgba(10, 20, 35, 0.3);
     background-color: $trama-modelos-corpo-escuro;
   }
 
+  .trama-modelos .trama-tpl-picker {
+    background-color: $trama-modelos-corpo-escuro;
+  }
+
+  .trama-modelos .trama-tpl-busca {
+    border-bottom-color: $trama-modelos-linha-escuro;
+  }
+
   .trama-modelos .trama-tpl-busca > *,
-  .trama-modelos .trama-tpl-lista {
+  .trama-tpl-seta {
     background-color: $trama-modelos-cartao-escuro;
   }
 
-  .trama-modelos .trama-tpl-previa,
+  .trama-tpl-seta {
+    border-color: $trama-modelos-linha-escuro;
+  }
+
+  .trama-tpl-total,
+  .trama-tpl-pagina {
+    color: $trama-modelos-texto-escuro;
+  }
+
+  .trama-modelos .trama-tpl-lista [role='option'] {
+    border-bottom-color: $trama-modelos-linha-escuro;
+  }
+
+  .trama-modelos .trama-tpl-previa {
+    background-color: $trama-modelos-wa-fundo-escuro;
+  }
+
+  .trama-modelos .trama-tpl-texto {
+    background-color: $trama-modelos-wa-bolha-escuro;
+  }
+
   .trama-modelos .trama-tpl-campos {
     background-color: $trama-modelos-cartao-escuro;
     border-color: $trama-modelos-linha-escuro;
