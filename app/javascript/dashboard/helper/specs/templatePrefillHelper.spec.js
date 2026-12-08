@@ -124,4 +124,18 @@ describe('templatePrefillHelper', () => {
       expect(normalizeText('Atenção CLIENTE')).toBe('atencao cliente');
     });
   });
+
+  describe('getFirstName com apelido do WhatsApp', () => {
+    it('tira til e emoji do nome', () => {
+      expect(getFirstName('~Ábila Rodrigues 💗')).toBe('Ábila');
+      expect(getFirstName('💗 maria clara')).toBe('Maria');
+      expect(getFirstName('~ João')).toBe('João');
+      expect(getFirstName('Ana💗')).toBe('Ana');
+      expect(getFirstName('Ana-Clara Souza')).toBe('Ana-Clara');
+    });
+
+    it('fica vazio quando não há nome', () => {
+      expect(getFirstName('💗💗')).toBe('');
+    });
+  });
 });
