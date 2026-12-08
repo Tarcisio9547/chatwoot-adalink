@@ -204,7 +204,11 @@ export default {
             label: $t('CONVERSATION.CONTEXT_MENU.REPLY_TO'),
           }"
           variant="icon"
+          tabindex="0"
+          class="focus-visible:bg-n-brand focus-visible:text-white"
           @click.stop="handleReplyTo"
+          @keydown.enter.prevent="handleReplyTo"
+          @keydown.space.prevent="handleReplyTo"
         />
         <MenuItem
           v-if="enabledOptions['copy']"
@@ -213,7 +217,11 @@ export default {
             label: $t('CONVERSATION.CONTEXT_MENU.COPY'),
           }"
           variant="icon"
+          tabindex="0"
+          class="focus-visible:bg-n-brand focus-visible:text-white"
           @click.stop="handleCopy"
+          @keydown.enter.prevent="handleCopy"
+          @keydown.space.prevent="handleCopy"
         />
         <MenuItem
           v-if="enabledOptions['translate']"
@@ -222,7 +230,11 @@ export default {
             label: $t('CONVERSATION.CONTEXT_MENU.TRANSLATE'),
           }"
           variant="icon"
+          tabindex="0"
+          class="focus-visible:bg-n-brand focus-visible:text-white"
           @click.stop="handleTranslate"
+          @keydown.enter.prevent="handleTranslate"
+          @keydown.space.prevent="handleTranslate"
         />
         <hr />
         <MenuItem
@@ -232,7 +244,11 @@ export default {
             label: $t('CONVERSATION.CONTEXT_MENU.COPY_PERMALINK'),
           }"
           variant="icon"
+          tabindex="0"
+          class="focus-visible:bg-n-brand focus-visible:text-white"
           @click.stop="copyLinkToMessage"
+          @keydown.enter.prevent="copyLinkToMessage"
+          @keydown.space.prevent="copyLinkToMessage"
         />
         <MenuItem
           v-if="enabledOptions['cannedResponse']"
@@ -241,7 +257,11 @@ export default {
             label: $t('CONVERSATION.CONTEXT_MENU.CREATE_A_CANNED_RESPONSE'),
           }"
           variant="icon"
+          tabindex="0"
+          class="focus-visible:bg-n-brand focus-visible:text-white"
           @click.stop="showCannedResponseModal"
+          @keydown.enter.prevent="showCannedResponseModal"
+          @keydown.space.prevent="showCannedResponseModal"
         />
         <hr v-if="enabledOptions['delete']" />
         <MenuItem
@@ -251,7 +271,11 @@ export default {
             label: $t('CONVERSATION.CONTEXT_MENU.DELETE'),
           }"
           variant="icon"
+          tabindex="0"
+          class="focus-visible:bg-n-brand focus-visible:text-white"
           @click.stop="openDeleteModal"
+          @keydown.enter.prevent="openDeleteModal"
+          @keydown.space.prevent="openDeleteModal"
         />
       </div>
     </ContextMenu>

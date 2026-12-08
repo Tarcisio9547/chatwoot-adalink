@@ -77,6 +77,13 @@ const handleClose = () => {
   emit('close');
 };
 
+// Trama: só fecha quando o foco sai do menu inteiro, para dar para andar pelos
+// itens com o Tab.
+const handleFocusOut = event => {
+  if (menuRef.value?.contains(event.relatedTarget)) return;
+  handleClose();
+};
+
 onUnmounted(() => {
   isLocked.value = false;
 });
@@ -89,7 +96,8 @@ onUnmounted(() => {
       class="fixed outline-none z-[9999] cursor-pointer"
       :style="position"
       tabindex="0"
-      @blur="handleClose"
+      @focusout="handleFocusOut"
+      @keydown.esc.stop="handleClose"
     >
       <slot />
     </div>

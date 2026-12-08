@@ -1,5 +1,13 @@
 <script setup>
-import { onMounted, computed, ref, toRefs } from 'vue';
+import {
+  onMounted,
+  onBeforeUnmount,
+  computed,
+  ref,
+  toRefs,
+  useTemplateRef,
+  watch,
+} from 'vue';
 import { useTimeoutFn } from '@vueuse/core';
 import { provideMessageContext } from './provider.js';
 import { useTrack } from 'dashboard/composables';
@@ -42,6 +50,8 @@ import FormBubble from './bubbles/Form.vue';
 import VoiceCallBubble from './bubbles/VoiceCall.vue';
 
 import MessageError from './MessageError.vue';
+import Icon from 'next/icon/Icon.vue';
+import { useTramaToqueLongo } from 'dashboard/composables/useTramaToqueLongo';
 import ContextMenu from 'dashboard/modules/conversations/components/MessageContextMenu.vue';
 import { useBranding } from 'shared/composables/useBranding';
 
@@ -408,7 +418,66 @@ const shouldRenderMessage = computed(() => {
   );
 });
 
+function abrirMenuEm({ x, y }) {
+  useTrack(ACCOUNT_EVENTS.OPEN_MESSAGE_CONTEXT_MENU);
+  contextMenuPosition.value = { x, y };
+  showContextMenu.value = true;
+}
+
+// Trama: além do botão direito, o menu abre pela setinha (mouse e teclado) e
+// pelo toque longo (celular/tablet).
+const temMenu = computed(
+  () =>
+    shouldShowContextMenu.value &&
+    isBubble.value &&
+    Object.values(contextMenuEnabledOptions.value).some(Boolean)
+);
+
+// No e-mail a seleção do texto por toque continua a do navegador.
+const aceitaToqueLongo = computed(
+  () => temMenu.value && variant.value !== MESSAGE_VARIANTS.EMAIL
+);
+
+const toque = useTramaToqueLongo(abrirMenuEm);
+
+function iniciarToque(e) {
+  if (aceitaToqueLongo.value) toque.onTouchstart(e);
+}
+
+function abrirPelaSetinha(e) {
+  const { left, bottom } = e.currentTarget.getBoundingClientRect();
+  abrirMenuEm({ x: left, y: bottom + 4 });
+}
+
+// A setinha fica ao lado do balão, no vão que já existe, sem cobrir o texto. Na
+// recebida de conversa estreita esse vão é o da estrela "Ações IA" que o CRM
+// põe no canto direito da linha: aí ela entra no canto do balão.
+const ESPACO_SETINHA_E_ESTRELA = 62;
+const linhaRef = useTemplateRef('linhaRef');
+const balaoRef = useTemplateRef('balaoRef');
+const setinhaPorDentro = ref(false);
+
+function posicionarSetinha() {
+  if (orientation.value !== ORIENTATION.LEFT) return;
+  const sobra =
+    linhaRef.value.getBoundingClientRect().right -
+    balaoRef.value.getBoundingClientRect().right;
+  setinhaPorDentro.value = sobra < ESPACO_SETINHA_E_ESTRELA;
+}
+
+const posicaoDaSetinha = computed(() => {
+  if (orientation.value === ORIENTATION.RIGHT) return 'right-full pr-1';
+  return setinhaPorDentro.value ? 'right-1 pt-1' : 'left-full pl-1';
+});
+
 function openContextMenu(e) {
+  // O Android dispara `contextmenu` no próprio toque longo.
+  if (toque.tocando()) {
+    e.preventDefault();
+    toque.disparar();
+    return;
+  }
+
   const shouldSkipContextMenu =
     e.target?.classList.contains('skip-context-menu') ||
     ['a', 'img'].includes(e.target?.tagName.toLowerCase());
@@ -431,6 +500,19 @@ function closeContextMenu() {
   showContextMenu.value = false;
   contextMenuPosition.value = { x: null, y: null };
 }
+
+// No toque não há blur confiável (iOS): tocar fora fecha o menu.
+function fecharNoToqueFora(e) {
+  if (!e.target.closest?.('.menu-container')) closeContextMenu();
+}
+function pararDeOuvirToqueFora() {
+  document.removeEventListener('touchstart', fecharNoToqueFora, true);
+}
+watch(showContextMenu, aberto => {
+  if (!aberto) return pararDeOuvirToqueFora();
+  return document.addEventListener('touchstart', fecharNoToqueFora, true);
+});
+onBeforeUnmount(pararDeOuvirToqueFora);
 
 function handleReplyTo() {
   const replyStorageKey = LOCAL_STORAGE_KEYS.MESSAGE_REPLY_TO;
@@ -517,6 +599,7 @@ provideMessageContext({
   <div
     v-if="shouldRenderMessage"
     :id="`message${props.id}`"
+    ref="linhaRef"
     class="flex w-full mb-0.5 message-bubble-container"
     :data-message-id="props.id"
     :data-source-id="props.sourceId || undefined"
@@ -554,15 +637,43 @@ provideMessageContext({
         <Avatar v-bind="avatarInfo" :size="24" />
       </div>
       <div
-        class="[grid-area:bubble] flex"
+        ref="balaoRef"
+        class="[grid-area:bubble] flex relative group/bolha"
         :class="{
           'ltr:ml-8 rtl:mr-8 justify-end': orientation === ORIENTATION.RIGHT,
           'ltr:mr-8 rtl:ml-8': orientation === ORIENTATION.LEFT,
           'min-w-0': variant === MESSAGE_VARIANTS.EMAIL,
+          '[@media(pointer:coarse)]:select-none [@media(pointer:coarse)]:[-webkit-touch-callout:none] [@media(pointer:coarse)]:[&_a]:[-webkit-touch-callout:default]':
+            aceitaToqueLongo,
         }"
         @contextmenu="openContextMenu($event)"
+        @mouseenter="posicionarSetinha"
+        @touchstart.passive="iniciarToque"
+        @touchmove.passive="toque.onTouchmove"
+        @touchend="toque.onTouchend"
+        @touchcancel="toque.onTouchcancel"
       >
         <Component :is="componentToRender" />
+        <!-- invisível e sem clique até o mouse passar ou o teclado focar -->
+        <div
+          v-if="temMenu"
+          class="absolute top-0 z-10 opacity-0 pointer-events-none focus-within:opacity-100 focus-within:pointer-events-auto [@media(hover:hover)]:group-hover/bolha:opacity-100 [@media(hover:hover)]:group-hover/bolha:pointer-events-auto"
+          :class="posicaoDaSetinha"
+        >
+          <button
+            type="button"
+            class="grid place-content-center size-6 min-w-0 p-0 m-0 border-0 rounded-full cursor-pointer bg-[var(--trama-wa-recebida)] text-[var(--trama-wa-meta)] shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00a884]"
+            :aria-label="$t('CONVERSATION.CONTEXT_MENU.OPEN_MENU')"
+            :title="$t('CONVERSATION.CONTEXT_MENU.OPEN_MENU')"
+            aria-haspopup="menu"
+            :aria-expanded="showContextMenu"
+            data-testid="trama-setinha-mensagem"
+            @click="abrirPelaSetinha"
+            @focus="posicionarSetinha"
+          >
+            <Icon icon="i-lucide-chevron-down" class="size-4" />
+          </button>
+        </div>
       </div>
       <MessageError
         v-if="contentAttributes.externalError"
