@@ -69,6 +69,7 @@ export default {
     },
     onResetTemplate() {
       this.selectedWaTemplate = null;
+      this.$refs.picker?.focusSearch();
     },
     onSendMessage(message) {
       this.$emit('onSend', message);
@@ -111,13 +112,15 @@ export default {
         <span class="i-lucide-x size-4" aria-hidden="true" />
       </button>
     </header>
+    <!-- v-show: Voltar encontra a mesma busca e a mesma página. -->
     <TemplatesPicker
-      v-if="!selectedWaTemplate"
+      v-show="!selectedWaTemplate"
+      ref="picker"
       :inbox-id="inboxId"
       @on-select="pickTemplate"
     />
     <WhatsAppTemplateReply
-      v-else
+      v-if="selectedWaTemplate"
       :template="selectedWaTemplate"
       :prefill="templatePrefill"
       :ask-contact-name="askContactName"

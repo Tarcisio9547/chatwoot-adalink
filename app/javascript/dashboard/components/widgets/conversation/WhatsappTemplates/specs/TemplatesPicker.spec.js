@@ -134,4 +134,80 @@ describe('TemplatesPicker', () => {
     );
     wrapper.unmount();
   });
+
+  // 14 modelos: três páginas (6, 6 e 2).
+  const MUITOS = Array.from({ length: 14 }, (_, i) =>
+    buildTemplate(
+      i + 1,
+      `modelo_${String(i + 1).padStart(2, '0')}`,
+      `Texto do modelo ${i + 1}`
+    )
+  );
+
+  const find = (wrapper, id) => wrapper.find(`[data-test-id="${id}"]`);
+  const rodape = wrapper => [
+    find(wrapper, 'template-total').text(),
+    find(wrapper, 'template-page').text(),
+  ];
+
+  it('mostra 6 por página, com total e posição', async () => {
+    const wrapper = await mountPicker(MUITOS);
+
+    expect(titles(wrapper)).toHaveLength(6);
+    expect(rodape(wrapper)).toEqual(['14 templates', 'Page 1 of 3']);
+    expect(find(wrapper, 'template-prev').element.disabled).toBe(true);
+
+    await find(wrapper, 'template-next').trigger('click');
+    await find(wrapper, 'template-next').trigger('click');
+
+    expect(titles(wrapper)).toEqual(['Modelo 13', 'Modelo 14']);
+    expect(rodape(wrapper)).toEqual(['14 templates', 'Page 3 of 3']);
+    expect(find(wrapper, 'template-next').element.disabled).toBe(true);
+
+    await find(wrapper, 'template-prev').trigger('click');
+
+    expect(titles(wrapper)[0]).toBe('Modelo 07');
+    wrapper.unmount();
+  });
+
+  it('as setas do teclado atravessam as páginas', async () => {
+    const wrapper = await mountPicker(MUITOS);
+    const search = find(wrapper, 'template-search');
+
+    for (let i = 0; i < 6; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await search.trigger('keydown', { key: 'ArrowDown' });
+    }
+    expect(rodape(wrapper)[1]).toBe('Page 2 of 3');
+
+    await search.trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('onSelect')[0][0].name).toBe('modelo_07');
+
+    await search.trigger('keydown', { key: 'ArrowUp' });
+    expect(rodape(wrapper)[1]).toBe('Page 1 of 3');
+    wrapper.unmount();
+  });
+
+  it('buscar volta para a página 1', async () => {
+    const wrapper = await mountPicker(MUITOS);
+
+    await find(wrapper, 'template-next').trigger('click');
+    await find(wrapper, 'template-search').setValue('modelo');
+
+    expect(rodape(wrapper)[1]).toBe('Page 1 of 3');
+    expect(titles(wrapper)[0]).toBe('Modelo 01');
+    wrapper.unmount();
+  });
+
+  it('sem resultado mostra a mensagem e trava as setas', async () => {
+    const wrapper = await mountPicker(MUITOS);
+
+    await find(wrapper, 'template-search').setValue('xyz');
+
+    expect(wrapper.text()).toContain('No templates found for xyz');
+    expect(rodape(wrapper)).toEqual(['No templates', 'Page 1 of 1']);
+    expect(find(wrapper, 'template-prev').element.disabled).toBe(true);
+    expect(find(wrapper, 'template-next').element.disabled).toBe(true);
+    wrapper.unmount();
+  });
 });
