@@ -52,6 +52,12 @@ export const variantesNonoDigito = telefone => {
 export const isCaixaOficial = caixa =>
   caixa?.channelType === INBOX_TYPES.WHATSAPP;
 
+// Número novo só vira contato com um nome de verdade: 2+ caracteres e alguma letra.
+export const nomeValido = (nome = '') => {
+  const texto = nome.trim();
+  return [...texto].length >= 2 && /\p{L}/u.test(texto);
+};
+
 export const caixasDeWhatsApp = (caixas = []) =>
   caixas
     .filter(caixa =>

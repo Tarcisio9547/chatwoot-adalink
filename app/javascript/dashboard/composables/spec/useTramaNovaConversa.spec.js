@@ -185,9 +185,10 @@ describe('useTramaNovaConversa', () => {
     expect(ContactAPI.getContactableInboxes).not.toHaveBeenCalled();
     expect(api.rascunho.value.caixas.map(c => c.id)).toEqual([1, 2]);
 
+    api.rascunho.value.nome = '  Maria Souza ';
     await api.enviar({ modelo });
     expect(ContactAPI.create).toHaveBeenCalledWith({
-      name: '5543998112040',
+      name: 'Maria Souza',
       phone_number: '+5543998112040',
     });
     expect(dispatch).toHaveBeenCalledWith('contactConversations/create', {
@@ -200,6 +201,50 @@ describe('useTramaNovaConversa', () => {
     });
   });
 
+  it.each(['', ' M ', '43998112040', '+-()'])(
+    'número novo com nome "%s" não envia nem cria contato',
+    async nome => {
+      ContactAPI.create.mockClear();
+      dispatch.mockClear();
+      Object.assign(route, {
+        path: '/app/accounts/7/inbox/2',
+        params: { inbox_id: '2' },
+      });
+      await api.abrirContato({
+        id: null,
+        name: '',
+        phoneNumber: '+5543998112040',
+      });
+      api.rascunho.value.nome = nome;
+
+      expect(await api.enviar({ texto: 'Bom dia' })).toBe(false);
+      await api.trocarCaixa(1);
+      expect(await api.enviar({ modelo })).toBe(false);
+      expect(ContactAPI.create).not.toHaveBeenCalled();
+      expect(dispatch).not.toHaveBeenCalledWith(
+        'contactConversations/create',
+        expect.anything()
+      );
+    }
+  );
+
+  it('nome sobrevive à troca de caixa e some ao trocar de contato', async () => {
+    const novo = { id: null, name: '', phoneNumber: '+5543998112040' };
+    await api.abrirContato(novo);
+    api.rascunho.value.nome = 'Maria';
+    await api.trocarCaixa(2);
+    expect(api.rascunho.value.nome).toBe('Maria');
+
+    // Clicar de novo no mesmo número não perde o que foi digitado.
+    await api.abrirContato(novo);
+    expect(api.rascunho.value.nome).toBe('Maria');
+
+    await api.abrirContato({ ...novo, phoneNumber: '+5543900000000' });
+    expect(api.rascunho.value.nome).toBe('');
+    await api.abrirContato(novo);
+    expect(api.rascunho.value.nome).toBe('');
+  });
+
   it('erro mantém o rascunho e a nova tentativa não recria o contato', async () => {
     ContactAPI.create.mockResolvedValue({
       data: { payload: { contact: { id: 8, name: 'x' } } },
@@ -209,6 +254,7 @@ describe('useTramaNovaConversa', () => {
       name: '',
       phoneNumber: '+5543998112040',
     });
+    api.rascunho.value.nome = 'Maria';
     dispatch.mockRejectedValueOnce(new Error('falhou'));
 
     expect(await api.enviar({ modelo })).toBe(false);

@@ -6,6 +6,7 @@ import {
   normalizarTelefone,
   termoDeBusca,
   variantesNonoDigito,
+  nomeValido,
 } from '../tramaNovaConversaHelper';
 
 const oficial = { id: 1, name: 'Oficial', channelType: 'Channel::Whatsapp' };
@@ -92,6 +93,18 @@ describe('escolha da caixa', () => {
     ];
     expect(conversaMaisRecente(conversas, [1]).id).toBe(11);
     expect(conversaMaisRecente(conversas, [3])).toBeNull();
+  });
+});
+
+describe('nomeValido', () => {
+  it('pede 2 caracteres e alguma letra', () => {
+    ['Jo', '  Ana  ', 'José da Silva', 'Ap 12', '李雷'].forEach(nome =>
+      expect(nomeValido(nome), nome).toBe(true)
+    );
+    ['', ' ', 'J', ' J ', '43998112040', '+55 (43)', '..', '🙂🙂'].forEach(
+      nome => expect(nomeValido(nome), nome).toBe(false)
+    );
+    expect(nomeValido(undefined)).toBe(false);
   });
 });
 

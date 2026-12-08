@@ -602,6 +602,20 @@ describe('composeConversationHelper', () => {
       });
     });
 
+    describe('createNewContact with a name', () => {
+      it('uses the given name instead of the phone number', async () => {
+        ContactAPI.create.mockResolvedValue({
+          data: { payload: { contact: { id: 1, name: 'Maria' } } },
+        });
+
+        await helpers.createNewContact('+919999999999', 'Maria');
+        expect(ContactAPI.create).toHaveBeenCalledWith({
+          name: 'Maria',
+          phone_number: '+919999999999',
+        });
+      });
+    });
+
     describe('fetchContactableInboxes', () => {
       it('fetches and processes contactable inboxes', async () => {
         const mockInboxes = [

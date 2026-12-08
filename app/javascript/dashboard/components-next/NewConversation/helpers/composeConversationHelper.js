@@ -215,11 +215,14 @@ export const createContactSearcher = () => {
   };
 };
 
-export const createNewContact = async input => {
+// `name` é opcional: sem ele, o nome sai do próprio telefone ou e-mail.
+export const createNewContact = async (input, name) => {
   const payload = {
-    name: input.startsWith('+')
-      ? input.slice(1) // Remove the '+' prefix if it exists
-      : getCapitalizedNameFromEmail(input),
+    name:
+      name ||
+      (input.startsWith('+')
+        ? input.slice(1) // Remove the '+' prefix if it exists
+        : getCapitalizedNameFromEmail(input)),
     ...(input.startsWith('+') ? { phone_number: input } : { email: input }),
   };
 

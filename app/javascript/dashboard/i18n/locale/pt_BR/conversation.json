@@ -324,7 +324,11 @@
       "ENVIAR_POR": "Enviar por",
       "ESCOLHA_CAIXA": "Escolha a caixa",
       "SEM_CAIXA": "Nenhuma caixa de WhatsApp disponível para este contato.",
-      "ERRO_ABRIR": "Não foi possível abrir o contato. Tente novamente."
+      "ERRO_ABRIR": "Não foi possível abrir o contato. Tente novamente.",
+      "NOME_LABEL": "Nome do contato",
+      "NOME_AJUDA": "Número novo: informe o nome para enviar",
+      "NOME_INVALIDO": "Use pelo menos 2 caracteres, com letras",
+      "NOME_FALTA": "Informe o nome do contato para enviar"
     },
     "TRAMA_LISTA": {
       "NOVA_CONVERSA": "Nova conversa",

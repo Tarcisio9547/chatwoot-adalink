@@ -25,16 +25,18 @@ vi.mock('dashboard/composables/useUISettings', () => ({
 const oficial = { id: 1, name: 'Oficial', channelType: 'Channel::Whatsapp' };
 const pessoal = { id: 2, name: 'Pessoal', channelType: 'Channel::Api' };
 
-const montar = (dados = {}) => {
+const montar = (dados = {}, opcoes = {}) => {
   rascunho.value = {
     chave: '5',
     contato: { id: 5, name: 'Joana', phoneNumber: '+5543998112040' },
     caixas: [oficial],
     caixaId: 1,
+    nome: '',
     texto: '',
     ...dados,
   };
   return mount(TramaRascunhoConversa, {
+    ...opcoes,
     global: {
       stubs: {
         Avatar: true,
@@ -79,13 +81,81 @@ describe('TramaRascunhoConversa', () => {
     });
   });
 
-  it('número novo vai sem nome do cliente para o modelo', () => {
-    const w = montar({
-      contato: { id: null, name: '', phoneNumber: '+5543998112040' },
+  describe('número novo', () => {
+    const novo = { id: null, name: '', phoneNumber: '+5543998112040' };
+    const nome = w => w.find('[data-test-id="trama-rascunho-nome"]');
+    const ajuda = w => w.find('[data-test-id="trama-rascunho-nome-ajuda"]');
+    const modal = w => w.findComponent({ name: 'WhatsappTemplates' });
+    const botao = (w, id) => w.find(`[data-test-id="trama-rascunho-${id}"]`);
+
+    beforeEach(() => {
+      enviando.value = false;
+      enviar.mockClear();
     });
-    expect(
-      w.findComponent({ name: 'WhatsappTemplates' }).props('contactName')
-    ).toBe('');
+
+    it('pede o nome no lugar do aviso de conversa vazia', () => {
+      const w = montar({ contato: novo });
+      expect(nome(w).exists()).toBe(true);
+      expect(ajuda(w).text()).toContain('New number');
+      expect(w.text()).not.toContain('no messages with this contact');
+    });
+
+    it('no oficial, o modelo fica bloqueado até o nome valer', async () => {
+      const w = montar({ contato: novo });
+      await botao(w, 'mais').trigger('click');
+      expect(botao(w, 'modelo').attributes('disabled')).toBeDefined();
+      expect(w.find('.trama-rascunho-motivo').text()).toContain('contact name');
+
+      await nome(w).setValue('4399');
+      expect(ajuda(w).classes()).toContain('is-erro');
+      expect(botao(w, 'modelo').attributes('disabled')).toBeDefined();
+
+      await nome(w).setValue('Maria Souza');
+      expect(botao(w, 'modelo').attributes('disabled')).toBeUndefined();
+      expect(modal(w).props('contactName')).toBe('Maria Souza');
+      await botao(w, 'modelo').trigger('click');
+      expect(modal(w).props('show')).toBe(true);
+
+      await nome(w).setValue('Joana');
+      expect(modal(w).props('contactName')).toBe('Joana');
+    });
+
+    it('na caixa Api, texto, emoji e envio ficam bloqueados', async () => {
+      const w = montar({
+        contato: novo,
+        caixas: [pessoal],
+        caixaId: 2,
+        texto: 'Bom dia',
+      });
+      expect(campo(w).attributes('disabled')).toBeDefined();
+      expect(campo(w).attributes('placeholder')).toContain('contact name');
+      expect(botao(w, 'emoji').attributes('disabled')).toBeDefined();
+      expect(botao(w, 'enviar').attributes('disabled')).toBeDefined();
+
+      await nome(w).setValue('Maria');
+      expect(campo(w).attributes('disabled')).toBeUndefined();
+      await botao(w, 'enviar').trigger('click');
+      expect(enviar).toHaveBeenCalledWith({ texto: 'Bom dia' });
+    });
+
+    it('foca o campo ao abrir e ao trocar de contato', async () => {
+      const w = montar({ contato: novo }, { attachTo: document.body });
+      await w.vm.$nextTick();
+      expect(document.activeElement).toBe(nome(w).element);
+
+      document.activeElement.blur();
+      rascunho.value = { ...rascunho.value, chave: '+5543900000000' };
+      await w.vm.$nextTick();
+      await w.vm.$nextTick();
+      expect(document.activeElement).toBe(nome(w).element);
+      w.unmount();
+    });
+
+    it('contato já cadastrado não ganha o campo', () => {
+      const w = montar({ caixas: [pessoal], caixaId: 2 });
+      expect(nome(w).exists()).toBe(false);
+      expect(campo(w).attributes('disabled')).toBeUndefined();
+    });
   });
 
   it('caixa Api é livre e envia com Enter', async () => {

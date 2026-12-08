@@ -23,6 +23,7 @@ import {
   conversaMaisRecente,
   escolherCaixa,
   isCaixaOficial,
+  nomeValido,
 } from 'dashboard/helper/tramaNovaConversaHelper';
 
 // Estado único: a busca (lista) abre, o painel central mostra.
@@ -70,6 +71,12 @@ export function useTramaNovaConversa() {
   const abrirContato = async contato => {
     ultimoPedido += 1;
     const pedido = ultimoPedido;
+    // Clicar de novo no mesmo número mantém o rascunho (nome, texto e o contato
+    // que um envio com erro já tenha criado).
+    if (!contato.id && rascunho.value?.chave === chaveDoContato(contato)) {
+      abrindo.value = '';
+      return;
+    }
     const caminhoInicial = route.path;
     const caixaDaRotaId = route.params.inbox_id;
     // Outro clique ou troca de tela durante a busca: este pedido já não vale.
@@ -119,6 +126,8 @@ export function useTramaNovaConversa() {
         caixas,
         conversas,
         caixaId: caixa?.id || null,
+        // Só usado por número novo, que precisa de nome antes do envio.
+        nome: '',
         texto: '',
         rota,
       };
@@ -149,12 +158,15 @@ export function useTramaNovaConversa() {
     if (!caixa) return false;
     // Oficial só abre conversa com modelo.
     if (!modelo && (isCaixaOficial(caixa) || !texto.trim())) return false;
+    // Número novo não vira contato sem nome.
+    const nome = atual.nome.trim();
+    if (!atual.contato.id && !nomeValido(nome)) return false;
 
     enviando.value = true;
     try {
       if (!atual.contato.id) {
         // Guardado no rascunho: tentar de novo não recria o contato.
-        atual.contato = await createNewContact(atual.contato.phoneNumber);
+        atual.contato = await createNewContact(atual.contato.phoneNumber, nome);
       }
       if (!caixa.sourceId) {
         atual.caixas = await caixasContataveis(atual.contato.id);

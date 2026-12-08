@@ -196,6 +196,69 @@
   }
 }
 
+// Número novo: nome obrigatório, no lugar do aviso de conversa vazia.
+.trama-rascunho-nome {
+  background-color: var(--trama-wa-pop-fundo);
+  border-radius: 12px;
+  box-shadow: var(--trama-wa-pop-sombra);
+  color: var(--trama-wa-texto);
+  display: flex;
+  flex: 0 1 340px;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px;
+  min-width: 0;
+  padding: 16px;
+
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  input {
+    background-color: var(--trama-wa-painel);
+    border: 1px solid var(--trama-wa-linha);
+    border-radius: 8px;
+    color: var(--trama-wa-texto);
+    font-size: 15px;
+    height: 40px;
+    margin: 0;
+    outline: none;
+    padding: 0 12px;
+    width: 100%;
+
+    &:focus {
+      border-color: var(--trama-wa-lista-acento-texto);
+    }
+  }
+
+  p {
+    color: var(--trama-wa-texto-2);
+    font-size: 12.5px;
+    line-height: 18px;
+    margin: 0;
+
+    &.is-erro {
+      color: rgb(var(--ruby-11));
+    }
+  }
+}
+
+// Modelo bloqueado enquanto falta o nome, com o motivo logo abaixo.
+.trama-wa-pop-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.trama-rascunho-motivo {
+  color: var(--trama-wa-texto-2);
+  font-size: 12.5px;
+  line-height: 18px;
+  margin: 0;
+  padding: 2px 12px 6px;
+}
+
 // Emojis abrem acima da barra.
 .trama-rascunho-emojis {
   bottom: calc(100% + 14px);
