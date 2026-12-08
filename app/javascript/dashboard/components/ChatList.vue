@@ -107,6 +107,8 @@ const alternarLista = () => {
     // sem armazenamento: só não lembra a escolha
   }
 };
+// Trama: a busca de contatos toma o lugar das abas e da lista.
+const buscaDeContatos = ref(false);
 const conversationListRef = ref(null);
 const virtualListRef = ref(null);
 
@@ -942,23 +944,26 @@ watch(conversationFilters, (newVal, oldVal) => {
       @close="onCloseDeleteFoldersModal"
     />
 
-    <ChatListSearch />
+    <ChatListSearch
+      :lista-recolhida="listaRecolhida && !isOnExpandedLayout"
+      @busca-ativa="buscaDeContatos = $event"
+    />
 
     <ChatTypeTabs
-      v-if="!hasAppliedFiltersOrActiveFolders"
+      v-if="!hasAppliedFiltersOrActiveFolders && !buscaDeContatos"
       :items="assigneeTabItems"
       :active-tab="activeAssigneeTab"
       @chat-tab-change="updateAssigneeTab"
     />
 
     <p
-      v-if="!chatListLoading && !conversationList.length"
+      v-if="!chatListLoading && !conversationList.length && !buscaDeContatos"
       class="flex overflow-auto justify-center items-center p-4"
     >
       {{ $t('CHAT_LIST.LIST.404') }}
     </p>
     <ConversationBulkActions
-      v-if="selectedConversations.length"
+      v-if="selectedConversations.length && !buscaDeContatos"
       :conversations="selectedConversations"
       :all-conversations-selected="allConversationsSelected"
       :selected-inboxes="uniqueInboxes"
@@ -972,6 +977,7 @@ watch(conversationFilters, (newVal, oldVal) => {
       @assign-team="onAssignTeamsForBulk"
     />
     <div
+      v-show="!buscaDeContatos"
       ref="conversationListRef"
       class="flex-1 min-h-0 overflow-y-auto conversations-list"
       :class="{ '!overflow-hidden': isContextMenuOpen }"
