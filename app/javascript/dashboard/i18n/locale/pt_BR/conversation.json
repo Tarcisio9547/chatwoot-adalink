@@ -286,6 +286,7 @@
       "ASSIGN": "Atribuir"
     },
     "CONTEXT_MENU": {
+      "OPEN_MENU": "Opções da mensagem",
       "COPY": "Copiar",
       "REPLY_TO": "Responder mensagem",
       "DELETE": "Excluir",
