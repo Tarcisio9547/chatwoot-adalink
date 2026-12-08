@@ -105,12 +105,88 @@ describe('TramaRascunhoConversa', () => {
     expect(enviar.mock.calls[0][0].texto).toMatch(/^Bom dia\n\n--\n\nAna/);
   });
 
-  it('com mais de uma caixa mostra "Enviar por"', async () => {
-    const w = montar({ caixas: [oficial, pessoal] });
-    const select = w.find('[data-test-id="trama-rascunho-caixa"]');
-    // O CRM esconde o WhatsApp pessoal alheio por [role=option].
-    expect(select.findAll('[role="option"]')).toHaveLength(2);
-    await select.setValue('2');
-    expect(trocarCaixa).toHaveBeenCalledWith(2);
+  describe('"Enviar por"', () => {
+    const meu = { ...pessoal, name: 'WhatsApp Pessoal - Larissa' };
+    const gatilho = w => w.find('[data-test-id="trama-rascunho-caixa"]');
+    const lista = w => w.find('[role="listbox"]');
+    const opcoes = w => w.findAll('[role="option"]');
+    const abrir = async (dados = {}) => {
+      const w = montar({ caixas: [oficial, meu], caixaId: 2, ...dados });
+      await gatilho(w).trigger('click');
+      return w;
+    };
+
+    beforeEach(() => {
+      enviando.value = false;
+      trocarCaixa.mockClear();
+    });
+
+    // O script do CRM some com a/button/li que citem "WhatsApp Pessoal" e
+    // esconde as caixas alheias por [role=option].
+    it('gatilho não é a/button/li e as opções são só o nome', async () => {
+      const w = await abrir();
+      const el = gatilho(w).element;
+      expect(el.tagName).toBe('DIV');
+      expect(el.closest('a, button, li')).toBeNull();
+      expect(el.getAttribute('role')).toBe('button');
+      expect(el.getAttribute('tabindex')).toBe('0');
+      expect(gatilho(w).text()).toBe('WhatsApp Pessoal - Larissa');
+      expect(w.find('select, option').exists()).toBe(false);
+
+      expect(opcoes(w).map(o => o.element.textContent)).toEqual([
+        'Oficial',
+        'WhatsApp Pessoal - Larissa',
+      ]);
+      opcoes(w).forEach(o => {
+        expect(o.element.tagName).toBe('LI');
+        expect(o.attributes('tabindex')).toBe('0');
+        expect(o.find('a, button').exists()).toBe(false);
+      });
+    });
+
+    it('clicar numa opção troca a caixa e fecha', async () => {
+      const w = await abrir();
+      await opcoes(w)[0].trigger('click');
+      expect(trocarCaixa).toHaveBeenCalledWith(1);
+      expect(lista(w).exists()).toBe(false);
+    });
+
+    it.each(['Enter', ' '])('tecla "%s" abre e escolhe', async key => {
+      const w = montar({ caixas: [oficial, meu], caixaId: 2 });
+      await gatilho(w).trigger('keydown', { key });
+      expect(lista(w).exists()).toBe(true);
+      await opcoes(w)[0].trigger('keydown', { key });
+      expect(trocarCaixa).toHaveBeenCalledWith(1);
+      expect(lista(w).exists()).toBe(false);
+    });
+
+    it('Esc e clique fora fecham', async () => {
+      const w = await abrir();
+      await opcoes(w)[0].trigger('keydown', { key: 'Escape' });
+      expect(lista(w).exists()).toBe(false);
+
+      await gatilho(w).trigger('click');
+      document.body.click();
+      await w.vm.$nextTick();
+      expect(lista(w).exists()).toBe(false);
+      expect(trocarCaixa).not.toHaveBeenCalled();
+    });
+
+    it('fecha ao trocar de contato', async () => {
+      const w = await abrir();
+      rascunho.value = { ...rascunho.value, chave: '6' };
+      await w.vm.$nextTick();
+      expect(lista(w).exists()).toBe(false);
+    });
+
+    it('fica desabilitado enquanto envia', async () => {
+      const w = await abrir();
+      enviando.value = true;
+      await w.vm.$nextTick();
+      expect(lista(w).exists()).toBe(false);
+      expect(gatilho(w).attributes('aria-disabled')).toBe('true');
+      await gatilho(w).trigger('click');
+      expect(lista(w).exists()).toBe(false);
+    });
   });
 });

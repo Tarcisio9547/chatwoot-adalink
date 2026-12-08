@@ -65,6 +65,35 @@ const podeEnviar = computed(
   () => !travado.value && !enviando.value && !!rascunho.value?.texto?.trim()
 );
 
+// "Enviar por" é um menu próprio: o CRM esconde o WhatsApp pessoal alheio por
+// [role=option], e o Safari ignora isso num <option> nativo. O gatilho é um div
+// porque o mesmo script some com a/button/li que citem "WhatsApp Pessoal".
+const caixasAbertas = ref(false);
+const gatilhoDasCaixas = ref(null);
+
+const alternarCaixas = () => {
+  if (enviando.value) return;
+  caixasAbertas.value = !caixasAbertas.value;
+};
+const fecharCaixas = () => {
+  caixasAbertas.value = false;
+};
+const escolherCaixaDoMenu = id => {
+  if (enviando.value) return;
+  fecharCaixas();
+  gatilhoDasCaixas.value?.focus();
+  trocarCaixa(id);
+};
+const onEscNasCaixas = event => {
+  if (!caixasAbertas.value) return;
+  event.stopPropagation();
+  fecharCaixas();
+  gatilhoDasCaixas.value?.focus();
+};
+watch(enviando, valor => {
+  if (valor) fecharCaixas();
+});
+
 // Menu e modelo escolhido não podem sobreviver à troca de contato ou de caixa.
 const chaveDoModal = computed(
   () => `${rascunho.value?.chave}-${caixa.value?.id}`
@@ -73,6 +102,7 @@ watch(chaveDoModal, () => {
   menuAberto.value = false;
   emojiAberto.value = false;
   modelosAbertos.value = false;
+  fecharCaixas();
 });
 
 const abrirModelos = () => {
@@ -152,31 +182,59 @@ const inserirEmoji = emoji => {
         <span class="truncate trama-conv-who-nome">{{ titulo }}</span>
         <span class="truncate trama-conv-who-sub">{{ subtitulo }}</span>
       </span>
-      <label v-if="caixas.length > 1" class="trama-rascunho-caixa">
+      <div v-if="caixas.length > 1" class="trama-rascunho-caixa">
         <span class="hidden lg:inline">
           {{ t('CONVERSATION.TRAMA_NOVA.ENVIAR_POR') }}
         </span>
-        <select
-          :value="rascunho.caixaId || ''"
-          :disabled="enviando"
-          :aria-label="t('CONVERSATION.TRAMA_NOVA.ENVIAR_POR')"
-          data-test-id="trama-rascunho-caixa"
-          @change="trocarCaixa(Number($event.target.value))"
+        <div
+          v-on-click-outside="fecharCaixas"
+          class="trama-rascunho-seletor"
+          @keydown.esc="onEscNasCaixas"
         >
-          <option v-if="!caixa" value="" disabled>
-            {{ t('CONVERSATION.TRAMA_NOVA.ESCOLHA_CAIXA') }}
-          </option>
-          <!-- role="option": o CRM esconde por ele o WhatsApp pessoal alheio. -->
-          <option
-            v-for="item in caixas"
-            :key="item.id"
-            :value="item.id"
-            role="option"
+          <div
+            ref="gatilhoDasCaixas"
+            role="button"
+            tabindex="0"
+            class="trama-rascunho-gatilho"
+            aria-haspopup="listbox"
+            :aria-expanded="caixasAbertas"
+            :aria-disabled="enviando"
+            data-test-id="trama-rascunho-caixa"
+            @click="alternarCaixas"
+            @keydown.enter.prevent="alternarCaixas"
+            @keydown.space.prevent="alternarCaixas"
           >
-            {{ item.name }}
-          </option>
-        </select>
-      </label>
+            <span class="truncate">
+              {{ caixa?.name || t('CONVERSATION.TRAMA_NOVA.ESCOLHA_CAIXA') }}
+            </span>
+            <span
+              class="i-lucide-chevron-down size-4 shrink-0"
+              aria-hidden="true"
+            />
+          </div>
+          <ul
+            v-if="caixasAbertas"
+            role="listbox"
+            class="reset-base trama-rascunho-opcoes ltr:right-0 rtl:left-0"
+            :aria-label="t('CONVERSATION.TRAMA_NOVA.ENVIAR_POR')"
+          >
+            <!-- O CRM compara o texto da opção: nada além do nome aqui. -->
+            <li
+              v-for="item in caixas"
+              :key="item.id"
+              role="option"
+              tabindex="0"
+              class="trama-rascunho-opcao"
+              :aria-selected="item.id === rascunho.caixaId"
+              @click="escolherCaixaDoMenu(item.id)"
+              @keydown.enter.prevent="escolherCaixaDoMenu(item.id)"
+              @keydown.space.prevent="escolherCaixaDoMenu(item.id)"
+            >
+              {{ item.name }}
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
 
     <div
