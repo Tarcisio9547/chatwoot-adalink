@@ -189,7 +189,7 @@ const toggleConversationLayout = () => {
         />
       </div>
       <template v-if="tramaEmbutido">
-        <ComposeConversation align-position="left" @close="fecharNovaConversa">
+        <ComposeConversation is-modal @close="fecharNovaConversa">
           <template #trigger="{ toggle }">
             <NextButton
               v-tooltip.top-end="$t('CONVERSATION.TRAMA_LISTA.NOVA_CONVERSA')"
