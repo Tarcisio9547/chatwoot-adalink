@@ -134,7 +134,13 @@ export const isPhoneLike = (value = '') => {
 export const getFirstName = (fullName = '') => {
   const text = String(fullName || '').trim();
   if (!text || isPhoneLike(text)) return '';
-  const [first] = text.split(/\s+/);
+  // Apelido do WhatsApp costuma vir com "~", emoji etc.: isso não pode ir na
+  // saudação enviada ao cliente.
+  const first = text
+    .split(/\s+/)
+    .map(word => word.replace(/^[^\p{L}]+|[^\p{L}\p{M}]+$/gu, ''))
+    .find(Boolean);
+  if (!first) return '';
   return first.charAt(0).toLocaleUpperCase('pt-BR') + first.slice(1);
 };
 
