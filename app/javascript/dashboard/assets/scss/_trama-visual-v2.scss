@@ -502,9 +502,6 @@ html.trama-v2 body:not(.dark) {
       padding: 10px 15px !important;
     }
 
-    .trama-lista-linha--nao-lida [role='img'] {
-      box-shadow: 0 0 0 2px var(--v2-sup), 0 0 0 4px var(--v2-acento);
-    }
   }
 
   // ---------------------------------------------------------------------
@@ -1019,6 +1016,97 @@ html.trama-v2 body:not(.dark) {
       background-color: var(--v2-perigo);
     }
   }
+
+  // ---------------------------------------------------------------------
+  // Seleção em lote, caixa de marcar e não lida (lista larga e recolhida)
+  // ---------------------------------------------------------------------
+  // O Avatar nasce com 48 px e a pele o deixa com 44 px: o invólucro acompanha
+  // para a caixa de marcar não ficar fora de centro.
+  .trama-lista-linha > div:first-child > span {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  // Caixa de marcar sobre o avatar: do tamanho dele, sem desfoque e sem sombra
+  .trama-lista-linha [role='img'] > label {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 12px;
+    background-color: var(--v2-sup);
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 1px var(--v2-borda-forte);
+
+    input[type='checkbox'] {
+      width: 20px;
+      height: 20px;
+      margin: 0 !important;
+      accent-color: var(--v2-acento);
+    }
+  }
+
+  // Não lida: bolinha no canto do avatar (o anel grosso saiu)
+  .trama-lista-linha--nao-lida > div:first-child::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    z-index: 1;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--v2-acento);
+    box-shadow: 0 0 0 2px var(--v2-sup);
+  }
+
+  .trama-lista-linha--ativa.trama-lista-linha--nao-lida > div:first-child::after,
+  .trama-lista-linha--selecionada.trama-lista-linha--nao-lida
+    > div:first-child::after {
+    box-shadow: 0 0 0 2px var(--v2-selecao);
+  }
+
+  // Barra da seleção em lote: faixa fina com a caixa e as ações
+  .bulk-action__container {
+    padding: 10px 12px 10px 16px;
+    border-bottom: 1px solid var(--v2-borda);
+    background-color: var(--v2-sup);
+
+    .bulk-action__panel span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--v2-texto);
+    }
+
+    input[type='checkbox'] {
+      accent-color: var(--v2-acento);
+    }
+  }
+
+  // Lista recolhida (76 px): só a caixa de marcar, sem texto nem ações
+  // (para agir em lote, expandir a lista)
+  .trama-lista--recolhida {
+    .bulk-action__container {
+      padding: 10px 0;
+      overflow: hidden;
+
+      .bulk-action__actions {
+        display: none;
+      }
+
+      > div {
+        justify-content: center;
+      }
+
+      .bulk-action__panel {
+        justify-content: center;
+        width: 100%;
+
+        span {
+          display: none;
+        }
+      }
+    }
+  }
+
 
   // ---------------------------------------------------------------------
   // Janelas (modelos, nova conversa e os modais do Chatwoot)
