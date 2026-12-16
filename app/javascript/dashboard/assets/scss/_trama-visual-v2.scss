@@ -1,0 +1,1058 @@
+// Trama: Atendimento com o visual novo (tema Azul), aprovado no mockup de
+// 15/12/2026. Pele só de CSS: nenhuma marcação, texto, ordem ou função muda.
+//
+// Como liga e desliga: o CRM (Trama) põe a classe `trama-v2` no <html> deste
+// documento quando a empresa tem a chave `atendimento.visual_v2` e a tela é de
+// computador. TODA regra daqui começa em `html.trama-v2 body:not(.dark)`, então
+// sem a classe (ou no tema escuro, que ainda não tem pele) o Chatwoot fica
+// exatamente como antes.
+//
+// Os valores abaixo foram copiados do mockup (atendimento.css e base.css). As
+// cores que o visual de WhatsApp (_trama-whatsapp.scss) já lê por variável
+// (--trama-wa-*) são redefinidas aqui, e o que é de estrutura (cartões, cabeçalho
+// azul, linhas, caixa de resposta) é regra nova.
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('shared/assets/fonts/Geist/Geist-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('shared/assets/fonts/Geist/GeistMono-latin.woff2') format('woff2');
+}
+
+html.trama-v2 body:not(.dark) {
+  // Paleta do mockup (base.css)
+  --v2-f-texto: 'Geist', system-ui, sans-serif;
+  --v2-f-mono: 'Geist Mono', ui-monospace, monospace;
+  --v2-marca: #1e3a5f;
+  --v2-fundo: #f7f7f7;
+  --v2-sup: #fefefe;
+  --v2-sup2: #f0f0f0;
+  --v2-sup3: #e8e8e8;
+  --v2-borda: #e3e3e3;
+  --v2-borda-forte: #cfcfcf;
+  --v2-texto: #1e1e1e;
+  --v2-texto2: #545454;
+  --v2-texto3: #696969;
+  --v2-acento: #1e3a5f;
+  --v2-selecao: #e8f1fd;
+  --v2-perigo: #c92f33;
+  --v2-alerta: #956300;
+  --v2-alerta-fundo: #fdf3dc;
+  --v2-alerta-texto: #5f4000;
+  --v2-sombra:
+    0 1px 2px rgba(30, 58, 95, 0.06), 0 16px 32px -20px rgba(30, 58, 95, 0.18);
+  --v2-cabecalho:
+    radial-gradient(
+      520px 300px at 88% 10%,
+      rgba(120, 170, 235, 0.5),
+      transparent 70%
+    ),
+    radial-gradient(
+      420px 320px at 40% 130%,
+      rgba(46, 96, 160, 0.7),
+      transparent 70%
+    ),
+    linear-gradient(120deg, #173152, #12233f 60%, #1b2f5e);
+  --v2-campo-sombra:
+    inset 0 1px 2px rgba(0, 0, 0, 0.07), inset 0 0 0 1px var(--v2-borda);
+  --v2-botao-sombra:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 4px rgba(30, 58, 95, 0.3);
+
+  // Variáveis do visual de WhatsApp, agora na paleta nova
+  --trama-wa-fundo: #efeae2;
+  --trama-wa-recebida: var(--v2-sup);
+  --trama-wa-enviada: var(--v2-selecao);
+  --trama-wa-nota: var(--v2-alerta-fundo);
+  --trama-wa-texto: var(--v2-texto);
+  --trama-wa-sombra: 0 1px 2px rgba(30, 58, 95, 0.05);
+  --trama-wa-sistema: #ffffff;
+  --trama-wa-sistema-texto: #54656f;
+  --trama-wa-lido: var(--v2-acento);
+  --trama-wa-lista-fundo: var(--v2-sup);
+  --trama-wa-lista-hover: var(--v2-sup2);
+  --trama-wa-lista-selecionada: var(--v2-selecao);
+  --trama-wa-lista-divisoria: var(--v2-borda);
+  --trama-wa-lista-campo: var(--v2-sup2);
+  --trama-wa-lista-texto: var(--v2-texto);
+  --trama-wa-lista-texto2: var(--v2-texto2);
+  --trama-wa-lista-acento: var(--v2-acento);
+  --trama-wa-lista-acento-texto: var(--v2-acento);
+  --trama-wa-barra: var(--v2-sup);
+  --trama-wa-barra-nota: var(--v2-alerta-fundo);
+  --trama-wa-nota-texto: var(--v2-alerta-texto);
+  --trama-wa-nota-enviar: var(--v2-alerta);
+  --trama-wa-nota-enviar-hover: #7a5000;
+  --trama-wa-campo: transparent;
+  --trama-wa-icone: var(--v2-texto2);
+  --trama-wa-icone-hover: var(--v2-sup3);
+  --trama-wa-verde: var(--v2-acento);
+  --trama-wa-verde-hover: #2a4c7a;
+  --trama-wa-aviso-fundo: var(--v2-alerta-fundo);
+  --trama-wa-aviso-icone: var(--v2-alerta);
+  --trama-wa-aviso-acao: var(--v2-alerta-texto);
+  --trama-wa-pop-fundo: var(--v2-sup);
+  --trama-wa-pop-hover: var(--v2-sup2);
+  --trama-wa-pop-sombra:
+    0 24px 48px -16px rgba(15, 25, 40, 0.35), 0 2px 4px rgba(15, 25, 40, 0.08);
+  --trama-wa-divisor: var(--v2-borda);
+  --trama-wa-cabecalho: var(--v2-sup);
+  --trama-wa-painel: var(--v2-sup);
+  --trama-wa-faixa: var(--v2-sup);
+  --trama-wa-linha: var(--v2-borda);
+  --trama-wa-hover: var(--v2-sup2);
+  --trama-wa-selecionado: var(--v2-selecao);
+  --trama-wa-texto-2: var(--v2-texto3);
+  --trama-wa-verde-escuro: var(--v2-acento);
+  --trama-wa-alerta: var(--v2-alerta);
+  --trama-wa-perigo: var(--v2-perigo);
+  --trama-wa-marca: var(--v2-acento);
+  --trama-wa-marca-hover: #2a4c7a;
+  --trama-wa-autor: var(--v2-texto2);
+  --trama-wa-meta: var(--v2-texto3);
+  --trama-wa-citacao: rgba(30, 30, 30, 0.05);
+  --trama-wa-citacao-traco: var(--v2-acento);
+
+  font-family: var(--v2-f-texto) !important;
+  color: var(--v2-texto);
+  background-color: var(--v2-fundo);
+
+  // Geist em tudo (o Chatwoot força DM Sans/Sora/Inter com !important em
+  // html/body e em classes de fonte). Campos do editor e botões herdam.
+  &,
+  * {
+    font-family: var(--v2-f-texto) !important;
+  }
+
+  // ---------------------------------------------------------------------
+  // Casca: três cartões soltos sobre o fundo cinza, 16 px de respiro
+  // ---------------------------------------------------------------------
+  main:has(> section > .conversations-list-wrap) {
+    background-color: var(--v2-fundo);
+  }
+
+  section:has(> .conversations-list-wrap) {
+    gap: 16px;
+    padding: 16px 24px 24px;
+    background-color: var(--v2-fundo);
+    box-sizing: border-box;
+
+    // Mesmos 3 tamanhos do mockup: 360/320 até 1360, 380/340, 420/380 desde 1700
+    > .conversations-list-wrap:not(.trama-lista--recolhida):not(.basis-full) {
+      width: 380px;
+    }
+
+    > div:has(.trama-contato) {
+      width: 340px;
+      min-width: 340px;
+    }
+
+    @media (max-width: 1360px) {
+      > .conversations-list-wrap:not(.trama-lista--recolhida):not(.basis-full) {
+        width: 360px;
+      }
+
+      > div:has(.trama-contato) {
+        width: 320px;
+        min-width: 320px;
+      }
+    }
+
+    @media (min-width: 1700px) {
+      > .conversations-list-wrap:not(.trama-lista--recolhida):not(.basis-full) {
+        width: 420px;
+      }
+
+      > div:has(.trama-contato) {
+        width: 380px;
+        min-width: 380px;
+      }
+    }
+  }
+
+  // Lista recolhida: só os avatares, na mesma coluna de 76 px
+  .conversations-list-wrap.trama-lista--recolhida {
+    width: 76px;
+  }
+
+  .conversations-list-wrap,
+  .conversation-details-wrap,
+  section:has(> .conversations-list-wrap) > div:has(.trama-contato) {
+    position: relative;
+    background-color: var(--v2-sup);
+    border: 1px solid var(--v2-borda);
+    border-radius: 16px;
+    box-shadow:
+      var(--v2-sombra),
+      inset 0 1px 0 #fff;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .conversation-details-wrap {
+    border-left-width: 1px;
+  }
+
+  // O painel de dados do contato era uma coluna com borda de um lado só
+  section:has(> .conversations-list-wrap) > div:has(.trama-contato) {
+    height: auto;
+    align-self: stretch;
+    flex-shrink: 0;
+    overflow: visible;
+    box-shadow:
+      var(--v2-sombra),
+      inset 0 1px 0 #fff;
+
+    > .overflow-auto {
+      border-radius: 0 0 15px 15px;
+      background-color: var(--v2-sup);
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Cabeçalhos azuis (lista e dados do contato)
+  // ---------------------------------------------------------------------
+  .trama-lista-topo,
+  .trama-contato-h {
+    min-height: 60px;
+    height: 60px;
+    color: #fff;
+    background: var(--v2-cabecalho);
+    border-radius: 15px 15px 0 0;
+    border-bottom: 0;
+  }
+
+  .trama-lista-topo {
+    padding: 12px 12px 12px 16px !important;
+    gap: 8px;
+  }
+
+  .trama-lista-titulo {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0;
+  }
+
+  .trama-lista-contagem {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  // Botões do cabeçalho da lista: ícone branco, 32 px, fundo claro no hover
+  .trama-lista-topo {
+    button,
+    a {
+      color: #fff !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: 0;
+      border-radius: 8px;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.14) !important;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+    }
+
+    button:not(.trama-lista-status),
+    a {
+      min-width: 32px;
+      width: 32px;
+      height: 32px;
+      justify-content: center;
+    }
+
+    .trama-lista-status {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 500;
+      background-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+    }
+  }
+
+  .trama-lista-topo--com-filtro {
+    border-bottom: 0;
+  }
+
+  .trama-contato-h {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    padding: 12px 12px 12px 16px;
+
+    h3 {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+
+    .trama-ib {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: #fff;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.14);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Lista: busca, abas e linhas
+  // ---------------------------------------------------------------------
+  .trama-lista-busca {
+    margin: 10px 16px 0;
+  }
+
+  .trama-lista-busca-campo {
+    height: 36px;
+    border-radius: 8px;
+    font-size: 14px;
+    background-color: var(--v2-sup2);
+    box-shadow: var(--v2-campo-sombra);
+
+    &:focus-visible {
+      outline: 0;
+      background-color: var(--v2-sup);
+      box-shadow: inset 0 0 0 2px var(--v2-acento);
+    }
+  }
+
+  .trama-lista-busca-icone {
+    top: 10px;
+    left: 12px;
+    color: var(--v2-texto3);
+  }
+
+  .trama-lista-abas {
+    gap: 20px;
+    margin: 8px 16px 0;
+    padding: 0;
+    width: auto;
+    border-bottom: 1px solid var(--v2-borda);
+  }
+
+  .trama-lista-aba {
+    padding: 8px 0 10px;
+    margin-bottom: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--v2-texto2);
+    border-bottom: 0;
+
+    &.trama-lista-aba--ativa {
+      color: var(--v2-texto);
+      font-weight: 500;
+      box-shadow: inset 0 -2px 0 var(--v2-acento);
+    }
+  }
+
+  .trama-lista-aba-numero {
+    font-family: var(--v2-f-mono) !important;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var(--v2-texto3);
+  }
+
+  .conversations-list {
+    border-radius: 0 0 15px 15px;
+  }
+
+  .trama-lista-linha {
+    min-height: 0;
+    align-items: stretch;
+    padding: 0 16px !important;
+    border-bottom: 1px solid var(--v2-borda);
+
+    &:hover:not(.trama-lista-linha--ativa) {
+      background-color: var(--v2-sup2);
+    }
+
+    &.trama-lista-linha--ativa,
+    &.trama-lista-linha--selecionada {
+      background-color: var(--v2-selecao);
+    }
+
+    // Avatar: quadrado arredondado, tom azul claro, iniciais na cor da marca
+    [role='img'] {
+      width: 44px !important;
+      height: 44px !important;
+      min-width: 44px;
+      border-radius: 12px !important;
+      outline: 0;
+      background-color: var(--v2-selecao) !important;
+      color: var(--v2-acento) !important;
+      box-shadow: inset 0 0 0 1px
+        color-mix(in srgb, var(--v2-acento) 14%, transparent);
+
+      span {
+        font-size: 13px !important;
+        font-weight: 500 !important;
+      }
+    }
+
+    // A divisória agora é da própria linha
+    .trama-lista-corpo {
+      margin-left: 12px;
+      padding: 12px 0;
+      border-bottom: 0;
+    }
+
+    &:hover .trama-lista-corpo,
+    &.trama-lista-linha--ativa .trama-lista-corpo {
+      border-bottom: 0;
+    }
+  }
+
+  .trama-lista-nome {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--v2-texto);
+  }
+
+  .trama-lista-linha--nao-lida .trama-lista-nome {
+    font-weight: 600;
+  }
+
+  .trama-lista-hora > div,
+  .trama-lista-hora > div:hover {
+    font-family: var(--v2-f-mono) !important;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--v2-texto3);
+  }
+
+  .trama-lista-linha--nao-lida .trama-lista-hora > div {
+    color: var(--v2-acento);
+    font-weight: 500;
+  }
+
+  .trama-lista-previa {
+    height: 18px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--v2-texto2);
+  }
+
+  .trama-lista-linha--nao-lida .trama-lista-previa {
+    color: var(--v2-texto);
+    font-weight: 500;
+  }
+
+  // Não lidas como número simples, sem selo colorido
+  .trama-lista-contador {
+    min-width: 20px;
+    height: 16px;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--v2-acento);
+    font-family: var(--v2-f-mono) !important;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    text-align: right;
+    display: inline-block;
+  }
+
+  // Etiquetas da linha: caixinha cinza com borda fina
+  .trama-lista-etiquetas > div > div {
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--v2-texto2) !important;
+    background-color: var(--v2-sup2) !important;
+    border: 0 !important;
+    box-shadow: inset 0 0 0 1px var(--v2-borda);
+  }
+
+  .trama-lista-participando,
+  .trama-lista-fim {
+    font-size: 12px;
+    color: var(--v2-texto3);
+  }
+
+  // Lista recolhida: avatar centrado, sem o cabeçalho de texto
+  .trama-lista--recolhida {
+    .trama-lista-topo {
+      padding: 12px !important;
+    }
+
+    .trama-lista-linha {
+      padding: 10px 15px !important;
+    }
+
+    .trama-lista-linha--nao-lida [role='img'] {
+      box-shadow: 0 0 0 2px var(--v2-sup), 0 0 0 4px var(--v2-acento);
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Conversa: cabeçalho e botões
+  // ---------------------------------------------------------------------
+  .trama-conv-h {
+    height: auto;
+    min-height: 68px;
+    gap: 12px;
+    padding: 12px 16px !important;
+    background-color: var(--v2-sup);
+    border-bottom: 1px solid var(--v2-borda);
+    border-radius: 15px 15px 0 0;
+  }
+
+  .conversation-details-wrap > .trama-conv-h {
+    padding: 12px 16px !important;
+  }
+
+  .trama-conv-h [role='img'] {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+    outline: 0;
+    background-color: var(--v2-selecao) !important;
+    color: var(--v2-acento) !important;
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--v2-acento) 14%, transparent);
+
+    span {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+    }
+  }
+
+  .trama-conv-who-nome {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--v2-texto);
+  }
+
+  .trama-conv-who-sub {
+    margin-top: 0;
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--v2-texto3);
+  }
+
+  .trama-conv-sem-resp {
+    font-weight: 500;
+    color: var(--v2-alerta);
+  }
+
+  // Botões de ícone do cabeçalho (info, mais): 32 px, raio 8
+  .trama-ib,
+  .trama-conv-h .actions--container > .group > button {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    color: var(--v2-texto2);
+    border: 1px solid transparent;
+
+    &:hover {
+      background-color: var(--v2-sup2);
+      color: var(--v2-acento);
+    }
+
+    &.is-on {
+      color: var(--v2-acento);
+      background-color: var(--v2-selecao);
+      border-color: color-mix(in srgb, var(--v2-acento) 30%, transparent);
+    }
+  }
+
+  // "Atribuir a mim" como botão principal azul
+  .trama-hbtn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    border-color: var(--v2-borda-forte);
+    background-color: var(--v2-sup);
+    color: var(--v2-texto);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+
+  .trama-hbtn--verde {
+    background-color: var(--v2-acento);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: var(--v2-botao-sombra);
+
+    &:hover {
+      background-color: #2a4c7a;
+    }
+  }
+
+  // "Resolver" + seta: dois botões azuis lado a lado (o contorno da
+  // versão de WhatsApp sai)
+  .trama-conv-h .resolve-actions > div:first-child {
+    gap: 4px;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    overflow: visible;
+
+    > button {
+      height: 34px !important;
+      border-radius: 8px !important;
+      color: #fff !important;
+      background-color: var(--v2-acento) !important;
+      box-shadow: var(--v2-botao-sombra) !important;
+      font-size: 13px;
+      font-weight: 500;
+
+      &:hover:not(:disabled) {
+        background-color: #2a4c7a !important;
+      }
+    }
+
+    > button + button {
+      width: 32px;
+      min-width: 32px;
+      padding: 0;
+      border-left: 0 !important;
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Mensagens: fundo mantido, balões sóbrios
+  // ---------------------------------------------------------------------
+  .trama-chat-fundo {
+    padding: 16px 24px;
+    background-color: var(--trama-wa-fundo);
+  }
+
+  .trama-bolha-recebida,
+  .trama-bolha-enviada,
+  .trama-bolha-nota {
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--v2-borda), 0 1px 2px rgba(30, 58, 95, 0.05);
+  }
+
+  .trama-bolha-enviada {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--v2-acento) 18%, transparent),
+      0 1px 2px rgba(30, 58, 95, 0.05);
+  }
+
+  .trama-bolha-nota {
+    color: #4a3200;
+    box-shadow: inset 0 0 0 1px rgba(149, 99, 0, 0.26);
+  }
+
+  // Sem rabinho: o canto de baixo do lado de quem fala fica mais fechado
+  .message-bubble-container:not(.group-with-next + .message-bubble-container) {
+    .left-bubble.trama-bolha-recebida,
+    .right-bubble.trama-bolha-enviada,
+    .right-bubble.trama-bolha-nota {
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
+  .left-bubble.trama-bolha-recebida {
+    border-bottom-left-radius: 4px;
+  }
+
+  .right-bubble.trama-bolha-enviada,
+  .right-bubble.trama-bolha-nota {
+    border-bottom-right-radius: 4px;
+  }
+
+  .trama-bolha-texto {
+    padding: 8px 12px 6px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .trama-autor {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--v2-texto2);
+    margin-bottom: 2px;
+  }
+
+  .trama-citacao {
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .trama-meta {
+    font-family: var(--v2-f-mono) !important;
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--v2-texto3);
+  }
+
+  .trama-sistema {
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 12px;
+    line-height: 16px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  // ---------------------------------------------------------------------
+  // Avisos e caixa de resposta: uma barra única
+  // ---------------------------------------------------------------------
+  .trama-wa-area {
+    padding: 0;
+    background-color: var(--v2-sup);
+    border-top: 1px solid var(--v2-borda);
+    border-radius: 0 0 15px 15px;
+  }
+
+  body & .trama-wa-aviso.woot-banner.banner,
+  .trama-wa-aviso.woot-banner.banner {
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 0;
+    font-size: 13px;
+    line-height: 18px;
+    background-color: var(--v2-alerta-fundo);
+    color: var(--v2-alerta-texto);
+    box-shadow: none;
+    border-bottom: 1px solid rgba(149, 99, 0, 0.22);
+  }
+
+  .reply-box.trama-wa-barra {
+    padding: 12px 16px 14px;
+    background-color: var(--v2-sup);
+    border-radius: 0 0 15px 15px;
+
+    &.is-private {
+      background-color: var(--v2-sup);
+    }
+  }
+
+  .trama-wa-privbar {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--v2-alerta-texto);
+  }
+
+  .trama-wa-privbar-voltar {
+    color: var(--v2-acento);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .trama-wa-linha {
+    align-items: flex-end;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 14px;
+    background-color: var(--v2-sup2);
+    box-shadow: var(--v2-campo-sombra);
+
+    &:focus-within {
+      background-color: var(--v2-sup);
+      box-shadow: inset 0 0 0 2px var(--v2-acento);
+    }
+
+    .trama-wa-esquerda {
+      min-height: 36px;
+      gap: 0;
+    }
+  }
+
+  .is-private .trama-wa-linha {
+    background-color: var(--v2-alerta-fundo);
+    box-shadow: inset 0 0 0 1px rgba(149, 99, 0, 0.3);
+
+    &:focus-within {
+      box-shadow: inset 0 0 0 2px var(--v2-alerta);
+    }
+  }
+
+  .trama-wa-campo {
+    min-height: 36px;
+    padding: 0 4px;
+    border-radius: 0;
+
+    .ProseMirror-woot-style {
+      min-height: 36px;
+    }
+
+    .ProseMirror-menubar-wrapper > .ProseMirror {
+      padding: 8px 0;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+
+  .trama-wa-icone-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+
+    &:hover:not(:disabled),
+    &.is-active {
+      background-color: var(--v2-sup3);
+      color: var(--v2-acento);
+    }
+
+    &:focus-visible {
+      outline-color: var(--v2-acento);
+    }
+
+    // ícones de linha de 18 px, como no mockup
+    > span {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .trama-wa-enviar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: var(--v2-acento);
+    box-shadow: var(--v2-botao-sombra);
+
+    > span {
+      width: 18px;
+      height: 18px;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: #2a4c7a;
+    }
+  }
+
+  .trama-wa-barra.is-private .trama-wa-enviar {
+    background-color: var(--v2-alerta);
+  }
+
+  // Menu do "+" e demais menus da caixa
+  .trama-wa-pop {
+    min-width: 260px;
+    padding: 6px;
+    border: 1px solid var(--v2-borda);
+    border-radius: 12px;
+  }
+
+  .trama-wa-pop-item {
+    height: 36px;
+    padding: 0 10px;
+    gap: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 20px;
+
+    &.is-secundario {
+      padding: 0 10px;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--v2-texto);
+    }
+  }
+
+  // Os círculos coloridos viram só o ícone de linha na cor da marca
+  .trama-wa-pop-circulo {
+    width: 20px;
+    height: 20px;
+    border-radius: 0;
+    background-color: transparent !important;
+    color: var(--v2-acento);
+  }
+
+  // ---------------------------------------------------------------------
+  // Dados do contato
+  // ---------------------------------------------------------------------
+  .trama-contato {
+    background-color: var(--v2-sup);
+  }
+
+  .trama-contato-blk {
+    margin: 0;
+    padding: 14px 16px;
+    background-color: var(--v2-sup);
+    border-bottom: 1px solid var(--v2-borda);
+
+    > h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 20px;
+      color: var(--v2-texto);
+    }
+  }
+
+  .trama-contato-perfil {
+    padding: 20px 16px 14px;
+  }
+
+  .trama-contato-perfil [role='img'] {
+    border-radius: 16px !important;
+    outline: 0;
+    background-color: var(--v2-selecao) !important;
+    color: var(--v2-acento) !important;
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--v2-acento) 14%, transparent);
+  }
+
+  .trama-contato-nome {
+    margin: 6px 0 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .trama-contato-tel {
+    font-size: 13px;
+    color: var(--v2-texto2);
+
+    &.is-email {
+      font-size: 13px;
+    }
+  }
+
+  .trama-contato-quick {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .trama-contato-qb {
+    flex: 1 1 auto;
+    max-width: none;
+    height: 34px;
+    padding: 0 10px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--v2-borda-forte);
+    background-color: var(--v2-sup);
+    color: var(--v2-texto);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.04);
+
+    &.is-marca {
+      border-color: transparent;
+      background-color: var(--v2-acento);
+      color: #fff;
+      box-shadow: var(--v2-botao-sombra);
+
+      &:hover:not(:disabled) {
+        background-color: #2a4c7a;
+      }
+    }
+
+    &:hover:not(:disabled):not(.is-marca) {
+      background-color: var(--v2-sup2);
+    }
+
+    &:disabled {
+      opacity: 1;
+      color: var(--v2-texto2);
+    }
+  }
+
+  .trama-contato-li {
+    padding: 11px 0;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--v2-texto);
+
+    > span:first-child {
+      color: var(--v2-acento);
+    }
+
+    small {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: var(--v2-texto3);
+    }
+
+    &.is-perigo {
+      color: var(--v2-perigo);
+
+      > span:first-child {
+        color: var(--v2-perigo);
+      }
+    }
+  }
+
+  .trama-contato-btn {
+    height: 32px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+
+    &.is-perigo {
+      background-color: var(--v2-perigo);
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Janelas (modelos, nova conversa e os modais do Chatwoot)
+  // ---------------------------------------------------------------------
+  .modal-mask {
+    background-color: rgba(15, 25, 40, 0.42);
+    backdrop-filter: blur(6px);
+  }
+
+  .modal-mask .modal-container {
+    border-radius: 16px;
+    box-shadow: 0 40px 80px -24px rgba(15, 25, 40, 0.6);
+  }
+
+  .modal-mask .modal-container.trama-modelos {
+    background-color: var(--v2-sup);
+    border-radius: 16px;
+  }
+
+  .trama-modelos-faixa {
+    background: var(--v2-cabecalho);
+    padding: 16px 20px;
+  }
+
+  .trama-modelos-icone,
+  .trama-modelos-fechar {
+    background-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .trama-modelos-titulo {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: 0;
+  }
+}
