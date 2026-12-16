@@ -247,10 +247,21 @@ html.trama-v2 body:not(.dark) {
     color: rgba(255, 255, 255, 0.8);
   }
 
-  // Botões do cabeçalho da lista: ícone branco, 32 px, fundo claro no hover
+  // Botões do cabeçalho da lista: ícone branco, 32 px, fundo claro no hover.
+  // Só os botões do próprio cabeçalho: o painel "Filtrar conversas", o de
+  // "Salvar filtro" e o menu de status/ordem nascem DENTRO do cabeçalho, e
+  // seus botões e campos seguem como no Chatwoot (só a pele geral vale neles).
   .trama-lista-topo {
-    button,
-    a {
+    button:not(:where(
+        #conversationFilterTeleportTarget,
+        #saveFilterTeleportTarget,
+        [class~='z-40']
+      ) *),
+    a:not(:where(
+        #conversationFilterTeleportTarget,
+        #saveFilterTeleportTarget,
+        [class~='z-40']
+      ) *) {
       color: #fff !important;
       background-color: transparent !important;
       box-shadow: none !important;
@@ -267,12 +278,29 @@ html.trama-v2 body:not(.dark) {
       }
     }
 
-    button:not(.trama-lista-status),
-    a {
+    button:not(.trama-lista-status):not(:where(
+        #conversationFilterTeleportTarget,
+        #saveFilterTeleportTarget,
+        [class~='z-40']
+      ) *),
+    a:not(:where(
+        #conversationFilterTeleportTarget,
+        #saveFilterTeleportTarget,
+        [class~='z-40']
+      ) *) {
       min-width: 32px;
       width: 32px;
       height: 32px;
       justify-content: center;
+    }
+
+    // Os painéis que nascem dentro do cabeçalho herdariam o texto branco dele
+    // (ícones como o "+" do valor do filtro usam currentColor): voltam ao
+    // texto escuro do corpo da página.
+    #conversationFilterTeleportTarget,
+    #saveFilterTeleportTarget,
+    [class~='z-40'] {
+      color: var(--v2-texto);
     }
 
     .trama-lista-status {
@@ -1116,7 +1144,10 @@ html.trama-v2 body:not(.dark) {
     backdrop-filter: blur(6px);
   }
 
-  .modal-mask .modal-container {
+  // Raio e sombra só nas janelas centralizadas. A gaveta da direita
+  // ("Editar contato", `.right-aligned`) e o visualizador de imagem (tela
+  // cheia, `rounded-none`) ficam quadrados como no Chatwoot.
+  .modal-mask:not(.right-aligned) .modal-container:not([class~='rounded-none']) {
     border-radius: 16px;
     box-shadow: 0 40px 80px -24px rgba(15, 25, 40, 0.6);
   }
